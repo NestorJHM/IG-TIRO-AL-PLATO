@@ -4,6 +4,8 @@
 
 El enlace importa la rama `master` como sandbox web para editar y probar el juego en el navegador. CodeSandbox ha retirado la integración de repositorios; esta importación no mantiene una sincronización Git automática.
 
+`sandbox.config.json` selecciona la plantilla `static` para que el navegador cargue los módulos y las URL de Three.js directamente. Si ya tenías abierto un sandbox anterior, vuelve a importar el proyecto para aplicar esta configuración.
+
 Práctica con Three.js 0.126 y WebXR. Se necesita conexión para cargar Three.js.
 
 El código usa archivos `.js` con `import` y `export`. El HTML los carga con `type="module"` y `package.json` declara `"type": "module"` para ejecutar las pruebas en Node.js. No hace falta instalar dependencias.
