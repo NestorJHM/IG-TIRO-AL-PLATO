@@ -97,12 +97,16 @@ export function createVRPanels(camera) {
   let previousReminder = "";
   let hudRemaining = HUD.feedbackSeconds;
 
-  const helpImage = document.createElement("img");
-  let illustrationReady = false;
+  // La referencia HTML permite que el empaquetador incluya el PNG.
+  const helpImage = document.getElementById("vr-grip-guide");
+  let illustrationReady = Boolean(helpImage.complete && helpImage.naturalWidth > 0);
   helpImage.onload = () => {
     illustrationReady = true;
   };
-  helpImage.src = new URL(VR_HELP.illustration, import.meta.url).href;
+  helpImage.onerror = () => {
+    illustrationReady = false;
+    console.warn("No se pudo cargar la guía de agarre:", helpImage.currentSrc || helpImage.src);
+  };
 
   function layoutPanels(viewCamera) {
     const bounds = getViewBounds(viewCamera, HUD.distance);
@@ -237,8 +241,8 @@ export function createVRPanels(camera) {
     helpTexture.needsUpdate = true;
   }
 
-  function updateHUD(game, session, context) {
-    const line = getVRInstruction(game, session, context);
+  function updateHUD(game) {
+    const line = getVRInstruction(game);
     const key = `${game.ammo}|${line}`;
     if (key === previousHUD) return;
     previousHUD = key;
@@ -355,7 +359,7 @@ export function createVRPanels(camera) {
       callout.visible = overlays && game.phase === "countdown";
       if (!context.inVR) return;
       layoutPanels(context.viewCamera);
-      updateHUD(game, session, context);
+      updateHUD(game);
       updateScore(game);
       if (reminderActive) updateReminder(game, session);
       if (helpPanel.visible) updateHelp(game, session, context.keyboardEnabled);

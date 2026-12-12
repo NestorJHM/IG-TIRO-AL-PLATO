@@ -19,27 +19,30 @@ function setup() {
   return { game, session, context };
 }
 
-test("la recarga y los agarres tienen prioridad sobre el ovni y el final", () => {
+test("bajo los cartuchos no aparecen instrucciones de disparo, agarre, ovni ni final", () => {
   const { game, session, context } = setup();
   game.phase = "finished";
   context.bonusActive = true;
   game.ammo = 0;
   game.openAction();
-  assert.equal(getVRInstruction(game, session, context), "CIERRA LA ESCOPETA");
+  assert.equal(getVRInstruction(game, session, context), "");
   game.cancelAction();
   context.rig.valid = false;
-  assert.match(getVRInstruction(game, session, context), /MANTEN PULSADO EL AGARRE/);
+  assert.equal(getVRInstruction(game, session, context), "");
   context.rig.valid = true;
-  assert.match(getVRInstruction(game, session, context), /NUEVA PARTIDA/);
+  for (const phase of ["ready", "countdown", "playing", "between", "finished"]) {
+    game.phase = phase;
+    assert.equal(getVRInstruction(game, session, context), "");
+  }
 });
 
-test("la recarga por gesto sigue indicando que hay que cerrar después de cargar", () => {
+test("la recarga por gesto solo muestra RECARGANDO y el tiempo mientras carga", () => {
   const { game, session, context } = setup();
   game.ammo = 0;
   game.openAction();
-  assert.match(getVRInstruction(game, session, context), /MANTEN ABIERTA/);
+  assert.equal(getVRInstruction(game, session, context), "RECARGANDO · 1.2 s");
   game.tick(game.weapon.reloadSeconds);
-  assert.equal(getVRInstruction(game, session, context), "SUBE LA MANO DELANTERA PARA CERRAR");
+  assert.equal(getVRInstruction(game, session, context), "");
   assert.equal(game.ammo, 0);
 });
 

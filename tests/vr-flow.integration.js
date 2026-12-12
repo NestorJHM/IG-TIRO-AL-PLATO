@@ -43,6 +43,9 @@ class Element {
       fillText(text) {
         this.operations.push(["fillText", text, this.font]);
       },
+      drawImage(source) {
+        this.operations.push(["drawImage", source]);
+      },
       createRadialGradient() {
         return { addColorStop() {} };
       },
@@ -277,6 +280,10 @@ try {
   const { createVRPanels } = await import(pathToFileURL(join(dir, "vr-panels.js")).href);
   const signalGame = new ClayGame();
   const signalCamera = new THREE.PerspectiveCamera(70, 16 / 9, 0.1, 200);
+  const guideImage = el("vr-grip-guide");
+  guideImage.complete = true;
+  guideImage.naturalWidth = 1672;
+  guideImage.naturalHeight = 941;
   const signalPanels = createVRPanels(signalCamera);
   const signal = signalCamera.getObjectByName("plate-callout");
   const signalSession = { handedness: "right", helpVisible: false, handSelectionVisible: false };
@@ -286,6 +293,10 @@ try {
     pair: {},
     viewCamera: signalCamera,
   };
+  signalPanels.update(signalGame, { ...signalSession, helpVisible: true, introVisible: true }, signalContext);
+  assert.ok(signalCamera.getObjectByName("vr-instructions").material.map.image.context.operations
+    .some((op) => op[0] === "drawImage" && op[1] === guideImage),
+    "La guía se dibuja aunque el PNG ya estuviera en caché antes de crear los paneles");
   signalGame.advance();
   for (let step = 0; step < 12; step++) {
     signalPanels.update(signalGame, signalSession, signalContext);

@@ -451,7 +451,6 @@ export const HUD = freeze({
 export const VR_HELP = freeze({
   width: 1600,
   height: 1280,
-  illustration: "../assets/images/vr-grip-guide.png?v=sin-tab",
   position: { x: 0, y: 0, z: -1.7 },
   worldWidth: 2,
   worldHeight: 1.6,
