@@ -178,8 +178,10 @@ export function createVRPanels(camera) {
         helpContext.drawImage(helpImage, 0, 0, VR_HELP.width, imageHeight);
       }
       helpContext.textAlign = "center";
-      drawRetroText(helpContext, "COMO SUJETAR LA ESCOPETA", VR_HELP.width / 2, 1040, 40, HUD.foreground);
-      drawRetroText(helpContext, "GATILLO / Y-B / ENTER: CONTINUAR", VR_HELP.width / 2, 1160, 36, HUD.scoreColor);
+      drawRetroText(helpContext, "CULATA: GATILLO PARA DISPARAR", VR_HELP.width / 2, 1020, 32, HUD.foreground);
+      drawRetroText(helpContext, "GUARDAMANOS: GATILLO PARA RECARGAR", VR_HELP.width / 2, 1080, 32, HUD.scoreColor);
+      drawRetroText(helpContext, `RECARGA AUTOMATICA: ${SHOTGUN.reloadSeconds} s`, VR_HELP.width / 2, 1140, 32, HUD.foreground);
+      drawRetroText(helpContext, "GATILLO / Y-B / ENTER: CONTINUAR", VR_HELP.width / 2, 1220, 32, HUD.scoreColor);
       helpTexture.needsUpdate = true;
       return;
     }
@@ -188,7 +190,7 @@ export function createVRPanels(camera) {
           "FLECHAS: APUNTAR",
           "ESPACIO: GATILLO",
           "G / H: AGARRES",
-          `B: ABRIR ${SHOTGUN.reloadSeconds} s Y SOLTAR`,
+          `B / R: RECARGAR (${SHOTGUN.reloadSeconds} s)`,
           "C: CENTRAR LOS MANDOS",
           "V: MANDOS REALES",
         ]
@@ -196,9 +198,9 @@ export function createVRPanels(camera) {
           `CULATA: ${session.handedness === "left" ? "IZQUIERDA" : "DERECHA"}`,
           "OTRA MANO: GUARDAMANOS",
           "MANTEN AMBOS AGARRES",
-          "GATILLO: DISPARAR",
-          "RECARGA: BAJA APOYO",
-          `ESPERA ${SHOTGUN.reloadSeconds} s Y SUBE`,
+          "GATILLO CULATA: DISPARAR",
+          "GATILLO APOYO: RECARGAR",
+          `RECARGA AUTOMATICA: ${SHOTGUN.reloadSeconds} s`,
           "C: RECALIBRAR",
           "V: MANDOS CON TECLADO",
         ];
@@ -217,9 +219,11 @@ export function createVRPanels(camera) {
     helpContext.fillRect(0, 0, VR_HELP.width, VR_HELP.height);
     let imageHeight = 0;
     if (illustrationReady) {
-      imageHeight = Math.round((VR_HELP.width * helpImage.naturalHeight) / helpImage.naturalWidth);
+      imageHeight = Math.min(VR_HELP.height / 2,
+        Math.round((VR_HELP.width * helpImage.naturalHeight) / helpImage.naturalWidth));
+      const imageWidth = imageHeight * helpImage.naturalWidth / helpImage.naturalHeight;
       helpContext.imageSmoothingEnabled = false;
-      helpContext.drawImage(helpImage, 0, 0, VR_HELP.width, imageHeight);
+      helpContext.drawImage(helpImage, (VR_HELP.width - imageWidth) / 2, 0, imageWidth, imageHeight);
     }
     const headingY = imageHeight + VR_HELP.padding + VR_HELP.headingSize;
     helpContext.fillStyle = HUD.foreground;

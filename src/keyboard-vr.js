@@ -8,7 +8,6 @@ export class KeyboardVRControllers {
     this.root = new THREE.Group();
     this.root.name = "keyboard-vr-controllers";
     this.root.visible = false;
-    this.reloadOffset = new THREE.Vector3();
     scene.add(this.root);
     this.hands = ["left", "right"].map((handedness) => {
       const grip = new THREE.Group(),
@@ -32,7 +31,7 @@ export class KeyboardVRControllers {
   }
   reset() {
     this.pressed = new Set();
-    this.yaw = this.pitch = this.drop = 0;
+    this.yaw = this.pitch = 0;
     this.support = new THREE.Vector3().fromArray(C.support);
     this.headReference = null;
     for (const hand of this.hands) hand.held = true;
@@ -54,7 +53,6 @@ export class KeyboardVRControllers {
         k.right,
         k.up,
         k.down,
-        k.open,
         k.stockGrip,
         k.supportGrip,
         k.reset,
@@ -92,8 +90,6 @@ export class KeyboardVRControllers {
         -C.maxPitch,
         C.maxPitch,
       );
-      const goal = this.pressed.has(k.open) ? C.openDrop : 0;
-      this.drop += THREE.MathUtils.clamp(goal - this.drop, -C.openSpeed * dt, C.openSpeed * dt);
     }
     camera.updateWorldMatrix(true, false);
     camera.getWorldPosition(this.root.position);
@@ -120,8 +116,6 @@ export class KeyboardVRControllers {
     );
     front.grip.position.set(supportX, supportY, this.support.z);
     front.grip.position.applyQuaternion(stock.grip.quaternion).add(stock.grip.position);
-    this.reloadOffset.set(0, -this.drop, 0).applyQuaternion(this.root.quaternion.clone().invert());
-    front.grip.position.add(this.reloadOffset);
     front.grip.quaternion.copy(stock.grip.quaternion);
     for (const hand of this.hands) {
       hand.aimOffset.set(0, 0, 0);

@@ -96,6 +96,7 @@ export function createShooting({
     getSession,
     isActive: active,
     isAwaitingStart: () => getStatus().awaitingStart,
+    isNewPlayer: () => getStatus().newPlayer,
     onStart,
     onToggleHelp,
     onReload,

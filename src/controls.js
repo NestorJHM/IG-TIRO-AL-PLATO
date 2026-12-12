@@ -10,6 +10,7 @@ export function createControls({
   getSession,
   isActive,
   isAwaitingStart = () => false,
+  isNewPlayer = () => false,
   onStart,
   onToggleHelp,
   onReload,
@@ -49,11 +50,16 @@ export function createControls({
       if (choice) onChooseHand?.(choice);
       return;
     }
-    if (!session.handedness || isAwaitingStart()) {
+    if (!session.handedness || isNewPlayer()) {
       onStart?.();
       return;
     }
-    if (hand === getHandPair().stock) onFireVR();
+    const pair = getHandPair();
+    if (hand === pair.front) onReload();
+    else if (hand === pair.stock) {
+      if (isAwaitingStart()) onStart?.();
+      else onFireVR();
+    }
   }
 
   for (let i = 0; i < 2; i++) {
@@ -145,6 +151,11 @@ export function createControls({
     if (event.code === keys.trigger) {
       event.preventDefault();
       if (!event.repeat) onFireVR();
+      return true;
+    }
+    if (event.code === keys.open && !session.handSelectionVisible) {
+      event.preventDefault();
+      if (!event.repeat) onReload();
       return true;
     }
     if (

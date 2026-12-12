@@ -40,6 +40,7 @@ try {
     LEVELS,
     PLAYER,
     PLAYER_POSITION,
+    SHOTGUN,
     UFO,
   } = await load("config.js");
   const { GunViewPose } = await load("gun-view.js");
@@ -163,8 +164,7 @@ try {
     },
     onShot: () => shots++,
     onReload: () => {
-      pcReloads++;
-      game.reload();
+      if (game.reload()) pcReloads++;
     },
     onOpenReload: () => {
       opens++;
@@ -406,40 +406,23 @@ try {
   tick(0.06);
   assert.equal(opens, 0);
   tick(0.07);
-  assert.equal(opens, 1);
-  assert.equal(game.breakOpen, true);
-  assert.ok(hinge.rotation.x < -0.45, "Los cañones basculan");
-  assert.ok(
-    gun.quaternion.angleTo(neutralRotation) < 0.1,
-    "Culata estable respecto a su calibración",
-  );
-  tick(0.5);
-  event(1, "selectstart");
-  assert.equal(shots, 2);
-  grips[0].position.y = 1.3;
-  tick(0.13);
-  assert.equal(closes, 1);
-  assert.equal(game.ammo, 0, "Cerrar pronto no regala cartuchos");
-  grips[0].position.y = 1.04;
-  tick(0.13);
-  assert.equal(opens, 2);
-  tick(0.6);
-  tick(0.6);
-  assert.equal(game.reloadReady, true);
-  assert.equal(game.ammo, 0, "Falta cerrar");
-  event(0, "squeezeend");
-  tick(0.1);
-  event(1, "selectstart");
-  assert.equal(shots, 2);
-  assert.equal(game.breakOpen, true);
-  event(0, "squeezestart");
-  tick(0.1);
-  assert.equal(closes, 1, "Reagarrar no cierra");
-  grips[0].position.y = 1.3;
-  tick(0.13);
-  assert.equal(game.ammo, 2);
+  assert.equal(opens, 0, "Bajar el apoyo ya no inicia recargas");
   assert.equal(game.breakOpen, false);
-  assert.equal(closes, 2);
+  event(0, "selectstart");
+  assert.equal(game.reloadMode, "timed");
+  assert.equal(game.reloadRemaining, SHOTGUN.reloadSeconds);
+  tick(0.6);
+  assert.ok(hinge.rotation.x < -0.45, "El gatillo abre el arma durante la animación de recarga");
+  event(1, "selectstart");
+  assert.equal(shots, 2);
+  const remainingReload = game.reloadRemaining;
+  event(0, "selectstart");
+  assert.equal(game.reloadRemaining, remainingReload, "Otra pulsación no reinicia la cuenta");
+  grips[0].position.y = 1.3;
+  tick(0.6);
+  assert.equal(game.ammo, 2, "Se recarga automáticamente sin mover el mando");
+  assert.equal(game.breakOpen, false);
+  assert.equal(closes, 0);
   event(1, "selectstart");
   assert.equal(shots, 3);
   tick(0.31);
@@ -450,7 +433,7 @@ try {
     new THREE.Vector3(0, 0, -0.4).applyQuaternion(turn).add(grips[1].position),
   );
   tick(0.2);
-  assert.equal(opens, 2, "Girar ambas manos no recarga");
+  assert.equal(opens, 0, "Girar ambas manos no recarga");
   const aim = new THREE.Vector3(0, 0, -1).applyQuaternion(gun.quaternion);
   near(
     aim.dot(new THREE.Vector3(0, 0, -1).applyQuaternion(turn.clone().multiply(neutralRotation))),
@@ -476,13 +459,14 @@ try {
     new THREE.Vector3(0, -0.26, -0.4).applyQuaternion(turn).add(grips[1].position),
   );
   tick(0.13);
-  assert.equal(game.breakOpen, true);
-  tick(1.2);
-  assert.equal(game.reloadReady, true);
+  assert.equal(game.breakOpen, false, "Bajar el mando tras recuperar el seguimiento no recarga");
+  event(0, "selectstart");
+  assert.equal(game.reloadRemaining, SHOTGUN.reloadSeconds);
+  const reloadRequestsBeforeExit = pcReloads;
   xr.isPresenting = false;
   xr.dispatchEvent({ type: "sessionend" });
   tick(0);
-  assert.equal(cancels, 1);
+  assert.equal(cancels, 0);
   assert.equal(game.ammo, 0, "Salir de VR no completa una recarga abierta");
   assert.equal(gun.parent, scene);
   assert.equal(gun.visible, false);
@@ -490,10 +474,10 @@ try {
   assert.equal(countNamed("shotgun"), 1);
   assert.equal(countNamed("player-status"), 1);
   keyR();
-  assert.equal(pcReloads, 0, "R no recarga fuera de VR");
+  assert.equal(pcReloads, reloadRequestsBeforeExit, "R no recarga fuera de VR");
   xr.isPresenting = true;
   keyR();
-  assert.equal(pcReloads, 1);
+  assert.equal(pcReloads, reloadRequestsBeforeExit, "No se reinicia una recarga en curso");
   tick(1.2);
   assert.equal(game.ammo, 2);
   grips[0].quaternion.identity();
@@ -512,8 +496,8 @@ try {
   assert.equal(game.ammo, 2, "El segundo agarre es apoyo");
   event(0, "selectstart");
   assert.equal(game.ammo, 1, "Permite culata en la mano izquierda");
-  keyR();
-  assert.equal(pcReloads, 2, "R también recarga en VR");
+  event(1, "selectstart");
+  assert.equal(pcReloads, reloadRequestsBeforeExit + 1, "Para zurdos, el gatillo derecho recarga");
   tick(1.2);
   assert.equal(game.ammo, 2);
   bonus = createBonus(scene);
@@ -592,9 +576,9 @@ try {
     press(keys.trigger);
     assert.equal(game.ammo, 1, "El disparo sigue disponible con el apoyo desplazado");
     press(keys.open);
-    aimFrames(20);
+    aimFrames(10);
     release(keys.open);
-    assert.equal(game.breakOpen, true, "B sigue abriendo la escopeta después de apuntar");
+    assert.equal(game.reloadMode, "timed", "B simula el gatillo del guardamanos después de apuntar");
   }
   console.log(
     "OK: calibración del cañón al centro del visor; roles diestro/zurdo; puntería libre; apoyo automático; recarga; HUD superior izquierdo; ovni +5 sin duplicados.",

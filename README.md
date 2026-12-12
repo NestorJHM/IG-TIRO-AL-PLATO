@@ -3,9 +3,13 @@
 1. Elige nivel y pulsa **ENTRAR VR**. 
 
 2. Lee la guía para sujetar los mandos como si fuera una escopeta y continúa pulsando el gatillo, botón Y/B o Enter. Después elige si eres  DIESTRO o ZURDO; apunta al que quieras y pulsa el gatillo para seleccionarlo.
+
 3. Mantén pulsados los agarres de ambos mandos, con una mano delante de la otra y así aparecerá la escopeta.
+
 4. Apunta con las manos. El gatillo de la mano de la culata (la mano de atrás) inicia la primera tanda y dispara.
-5. Para recargar, baja el mando que corresponda al guardamanos (mando delantero), mantén la escopeta abierta 1,2 segundos y vuelve a subirlo para cerrar.
+
+5. **Para recargar**, pulsa el **gatillo del mando del guardamanos**(mando delantero). La recarga se completa automáticamente en 1,2 segundos.
+
 6. El **botón Y izquierdo o B derecho:** abre/cierra la ayuda y pausa/reanuda la partida.
 
 Si falta algún cartucho al terminar una tanda, aparece el mensaje **¡RECARGA!** . Cuando la escopeta esté recargada, cerrada y sujeta, aparecerá **¡PLATO!** y se lanzarán los siguientes platos automáticamente, sin pulsar el gatillo. Si no has gastado cartuchos, se lanzan los platos directamente, sin pedir recarga.
@@ -23,5 +27,5 @@ Al terminar una partida, **PULSA EL GATILLO PARA UNA NUEVA TANDA**.
 - **Mover Ratón:** apuntar.
 - **G / H:** agarrar o soltar culata / guardamanos.
 - **R:** recargar. 
-- **B:** mantener para abrir, recargar y soltar para cerrar.
+- **B:** simular el gatillo delantero para recargar. Basta una pulsación, sin mantenerla.
 - **Boton Y/B / TAB:** ayuda y pausa.

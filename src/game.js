@@ -106,7 +106,7 @@ export class ClayGame {
     if (this.ammo === 0)
       return {
         fired: false,
-        reason: "Sin cartuchos. Pulsa R o abre y cierra la escopeta en VR.",
+        reason: "Sin cartuchos. Pulsa el gatillo del guardamanos o R para recargar.",
       };
     if (this.cooldown > 0) return { fired: false, reason: "" };
     this.ammo--;
