@@ -37,15 +37,16 @@ Cada jugador juega **cinco tandas de dos platos**, una por cada ronda de dificul
 
 Los resultados por jugador se conservan en la bienvenida durante la sesión de la página.
 
-Los cuadros de diestro y zurdo ocupan juntos el 60 % del ancho y del alto de la vista. Los cartuchos aparecen en la esquina superior izquierda, con fondo transparente y la misma escala de texto que la puntuación. La puntuación se muestra arriba a la derecha, en amarillo y también sobre fondo transparente. En vistas verticales se coloca debajo de los cartuchos para evitar que se superpongan. Abajo, centrado, aparece «TAB: help». Durante la recarga solo parpadea el mensaje del panel de cartuchos.
+Los cuadros de diestro y zurdo ocupan juntos el 60 % del ancho y del alto de la vista. Los cartuchos aparecen en la esquina superior izquierda, con fondo transparente y la misma escala de texto que la puntuación. La puntuación se muestra arriba a la derecha, en amarillo y también sobre fondo transparente. En vistas verticales se coloca debajo de los cartuchos para evitar que se superpongan. Abajo, centrado, aparece «Botón Y/B: ayuda», con «Botón Y/B» en amarillo. Durante la recarga solo parpadea el mensaje del panel de cartuchos.
 
 Todos los textos del juego usan **Press Start 2P**, una fuente pixelada incluida en `assets/fonts/` junto a su licencia SIL OFL. Se carga antes de dibujar los paneles para evitar que conserven una fuente de sustitución. Las texturas de los textos se muestran sin suavizado.
 
-La ayuda de **TAB** incluye la ilustración de agarre de `assets/images/vr-grip-guide.png`, con los dos mandos visibles en las manos y la escopeta virtual superpuesta. La imagen conserva sus proporciones; debajo aparece el resumen de controles para mandos físicos o teclado. Abrir la ayuda pausa la partida y pulsar TAB de nuevo la reanuda.
+La ayuda de **Y/B o TAB** incluye la ilustración de agarre de `assets/images/vr-grip-guide.png`, con los dos mandos visibles en las manos y la escopeta virtual superpuesta. La imagen conserva sus proporciones; debajo aparece el resumen de controles para mandos físicos o teclado. Abrir la ayuda pausa la partida. Otra pulsación de Y/B o TAB la cierra y reanuda el juego.
 
 ## Controles
 
-- **TAB**: abre las instrucciones; pausa y reanuda el juego.
+- **Y del mando izquierdo o B del derecho**: abre o cierra la ayuda y pausa o reanuda la partida. Mantener el botón pulsado no repite la acción.
+- **TAB**: el mismo acceso a la ayuda desde el teclado.
 - **S o gatillo de la culata**, en VR: empezar o preparar la siguiente tanda. Durante una tanda, el gatillo dispara.
 - **R**: recargar.
 - **Mandos físicos**: después de elegir lado, mantener pulsado el botón de agarre de ambos mandos, con una mano delante de la otra. El agarre es distinto del gatillo de disparo. La escopeta y sus manos virtuales aparecen cuando se detectan ambos agarres y una postura válida.

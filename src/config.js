@@ -71,7 +71,8 @@ export const CONTROLS = freeze({
   start: "KeyS",
   reload: "KeyR",
   closeHelp: "Escape",
-  labels: { help: "TAB", start: "S", reload: "R" },
+  vrHelpButton: 5, // Y izquierdo / B derecho en mandos xr-standard.
+  labels: { help: "TAB", vrHelp: "Botón Y/B", start: "S", reload: "R" },
 });
 export const KEYBOARD_VR = freeze({
   keys: {

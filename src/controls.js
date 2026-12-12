@@ -64,14 +64,23 @@ export function createControls({
     );
     menuRay.visible = false;
     controller.add(menuRay);
-    const hand = { controller, grip, menuRay, inputSource: null, held: false };
+    const hand = {
+      controller,
+      grip,
+      menuRay,
+      inputSource: null,
+      held: false,
+      helpPressed: false,
+    };
     hands.push(hand);
     controller.addEventListener("connected", (event) => {
       hand.inputSource = event.data;
+      hand.helpPressed = false;
     });
     controller.addEventListener("disconnected", () => {
       hand.inputSource = null;
       hand.held = false;
+      hand.helpPressed = false;
     });
     controller.addEventListener("selectstart", () => handleVRTrigger(hand));
     controller.addEventListener("squeezestart", () => {
@@ -91,6 +100,27 @@ export function createControls({
     handSelection.setKeyboardMode(simulator.enabled);
     for (const hand of hands) hand.held = false;
     onSimulationChange?.(simulator.enabled);
+  }
+
+  function updateButtons() {
+    let toggleHelp = false;
+    for (const hand of hands) {
+      const source = hand.inputSource;
+      const pressed = Boolean(
+        renderer.xr.isPresenting &&
+        source?.targetRayMode === "tracked-pointer" &&
+        ["left", "right"].includes(source.handedness) &&
+        source.gamepad?.mapping === "xr-standard" &&
+        source.gamepad.buttons[CONTROLS.vrHelpButton]?.pressed,
+      );
+      if (pressed && !hand.helpPressed) toggleHelp = true;
+      hand.helpPressed = pressed;
+    }
+    // Una pulsación alterna la ayuda, aunque se mantenga el botón apretado.
+    if (toggleHelp) {
+      simulator.clearKeys();
+      onToggleHelp?.();
+    }
   }
 
   function handleSimulationKey(event) {
@@ -165,6 +195,7 @@ export function createControls({
   renderer.xr.addEventListener("sessionend", () => {
     for (const hand of hands) {
       hand.held = false;
+      hand.helpPressed = false;
       hand.menuRay.visible = false;
     }
     simulator.reset();
@@ -174,6 +205,7 @@ export function createControls({
 
   return {
     getHandPair,
+    updateButtons,
     setKeyboardSimulation,
     get keyboardEnabled() {
       return simulator.enabled;

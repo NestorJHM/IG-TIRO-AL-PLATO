@@ -380,6 +380,7 @@ export function createShooting({
     },
     update(delta) {
       const inVR = renderer.xr.isPresenting;
+      controls.updateButtons();
       const status = getStatus();
       if (inVR !== lastInVR) {
         adaptiveAim.resetMotion();

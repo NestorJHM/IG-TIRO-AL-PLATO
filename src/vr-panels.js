@@ -59,13 +59,25 @@ export function createVRPanels(camera) {
   callContext.textAlign = "center";
   drawRetroText(callContext, "¡PLATO!", 256, 96, 64, HUD.scoreColor);
   const { context: hintContext, mesh: hint } = createPanel(camera, "help-hint", {
-    width: 512,
-    height: 64,
+    width: 640,
+    height: 80,
     worldWidth: 1,
     worldHeight: 0.125,
   });
-  hintContext.textAlign = "center";
-  drawRetroText(hintContext, "TAB: help", 256, 48, 32, HUD.foreground);
+  const hintLabel = CONTROLS.labels.vrHelp;
+  const hintSuffix = ": ayuda";
+  const hintFontSize = 32;
+  const hintX = (640 - (hintLabel.length + hintSuffix.length) * hintFontSize) / 2;
+  hintContext.textAlign = "left";
+  drawRetroText(hintContext, hintLabel, hintX, 56, hintFontSize, HUD.ammoColor);
+  drawRetroText(
+    hintContext,
+    hintSuffix,
+    hintX + hintLabel.length * hintFontSize,
+    56,
+    hintFontSize,
+    HUD.foreground,
+  );
   helpPanel.position.copy(VR_HELP.position);
   helpPanel.renderOrder = VR_HELP.renderOrder;
   let previousHUD = "",
@@ -115,7 +127,7 @@ export function createVRPanels(camera) {
     helpPanel.scale.setScalar(helpScale);
     helpPanel.position.x = (helpBounds.left + helpBounds.right) / 2;
     helpPanel.position.y = (helpBounds.bottom + helpBounds.top) / 2;
-    const hintWidth = bounds.width * (portrait ? 0.6 : 0.22);
+    const hintWidth = bounds.width * (portrait ? 0.8 : 0.28);
     const hintHeight = hintWidth / 8;
     hint.scale.setScalar(hintWidth);
     hint.position.set(
@@ -148,7 +160,7 @@ export function createVRPanels(camera) {
     const lines = [
       ...controls,
       `${CONTROLS.labels.start}: EMPEZAR / ${CONTROLS.labels.reload}: CARGAR`,
-      `${CONTROLS.labels.help}: CONTINUAR`,
+      keyboardEnabled ? `${CONTROLS.labels.help}: CONTINUAR` : "Y/B: CONTINUAR",
     ].flatMap((line) => wrapText(line, Math.floor(columnWidth / VR_HELP.fontSize)));
     const rules = `${status.totalTandas} TANDAS / PLATO +${status.options.platePoints} / DOBLE ${status.options.perfectDoublePoints} / OVNI +${status.options.ufoPoints}`;
     const key = `${illustrationReady}|${rules}|${lines.join("|")}`;
