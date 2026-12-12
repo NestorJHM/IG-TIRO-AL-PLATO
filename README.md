@@ -72,6 +72,8 @@ B mueve el mando delantero respecto a la culata: usa el mismo detector de apertu
 
 Al apuntar con las flechas, el apoyo también se desplaza en la misma dirección. I/K/J/L y U/O permiten ajustar su posición por separado. Ese acompañamiento automático no activa la recarga; su amplitud se ajusta en `KEYBOARD_VR.aimSupport`.
 
+Con los mandos simulados por teclado, la escopeta y el apoyo también acompañan la mirada. C toma la orientación actual del visor como nueva postura de referencia. En Immersive Web Emulator, la cámara mantiene el horizonte derecho y limita la inclinación a 80° para evitar vueltas completas; ese límite no se aplica al seguimiento de un visor real.
+
 ## Configuración
 
 Los parámetros ajustables están en **src/config.js**:
@@ -84,6 +86,7 @@ Los parámetros ajustables están en **src/config.js**:
 | `CONTROLS` | Teclas y sus etiquetas |
 | `DESKTOP` | Botón del ratón, hombro de previsualización y distancia de convergencia de la mira |
 | `KEYBOARD_VR` | Teclas, posturas de los mandos simulados, velocidades, límites de movimiento y apertura |
+| `EMULATED_VIEW` | Inclinación máxima de la cámara del visor emulado |
 | `RETICLE` | Colores, grosor del aro, contorno, punto y cruz central |
 | `PLAYER`, `PLAYER_POSITION`, `DOCK` | Posición del jugador, pantalán y separación calculada a un metro de su extremo |
 | `TWO_HAND` | Distancias de agarre, ángulos y tolerancias del gesto |
@@ -119,5 +122,6 @@ Las pruebas de integración necesitan Internet y usan Three.js oficial en archiv
 - `interface.js` actualiza el HTML; `vr-panels.js` dibuja los paneles del visor; `messages.js` prepara los mensajes.
 - `plates.js` gestiona lanzamientos, trayectorias e impactos de los platos.
 - `player-scene.js` prepara cámara, luces y renderizador.
+- `emulated-view.js` limita la inclinación y mantiene el horizonte derecho en el emulador.
 
 Las pruebas de `tests/` forman parte del proyecto. La configuración de CodeSandbox sigue usando la plantilla estática.

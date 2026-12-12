@@ -7,7 +7,7 @@ import { createShooting } from "./shooting.js";
 import { createInterface } from "./interface.js";
 import { getHandMessage, getShotMessage } from "./messages.js";
 
-export function createGameApp({ scene, camera, renderer, resetCamera }) {
+export function createGameApp({ scene, camera, renderer, resetCamera, updateHeadPose }) {
   const game = new ClayGame();
   const session = new VRSessionGate();
   const environment = createEnvironment(scene);
@@ -232,6 +232,7 @@ export function createGameApp({ scene, camera, renderer, resetCamera }) {
         previousTime = null;
         return;
       }
+      updateHeadPose();
       const delta = previousTime === null ? 0 : Math.max(0, (time - previousTime) / 1000);
       previousTime = time;
       if (session.running) {

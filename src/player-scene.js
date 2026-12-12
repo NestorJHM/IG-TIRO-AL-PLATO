@@ -1,6 +1,7 @@
 import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
 import { VRButton } from "https://unpkg.com/three@0.126.0/examples/jsm/webxr/VRButton.js";
 import { PLAYER, PLAYER_POSITION, SUN_POSITION, VISUAL } from "./config.js";
+import { EmulatedView } from "./emulated-view.js";
 
 export function createPlayerScene() {
   const scene = new THREE.Scene();
@@ -10,6 +11,7 @@ export function createPlayerScene() {
   playerRig.name = "player-rig";
   playerRig.position.copy(PLAYER_POSITION);
   scene.add(playerRig);
+  const emulatedView = new EmulatedView(playerRig);
   const camera = new THREE.PerspectiveCamera(
     PLAYER.baseFov,
     window.innerWidth / window.innerHeight,
@@ -37,12 +39,22 @@ export function createPlayerScene() {
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
+  renderer.xr.addEventListener("sessionend", () => emulatedView.reset());
 
   return {
     scene,
     camera,
     renderer,
+    updateHeadPose() {
+      if (!renderer.xr.isPresenting) return;
+      renderer.xr.getCamera?.(camera);
+      if (globalThis.window?.CustomWebXRPolyfill === true) {
+        emulatedView.update(camera.quaternion, camera.position);
+        renderer.xr.getCamera?.(camera);
+      }
+    },
     resetCamera() {
+      emulatedView.reset();
       camera.position.set(0, PLAYER.eyeHeight, 0);
       camera.quaternion.identity();
       camera.scale.setScalar(1);

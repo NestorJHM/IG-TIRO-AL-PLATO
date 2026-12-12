@@ -116,6 +116,7 @@ export const KEYBOARD_VR = freeze({
   openSpeed: 1.5,
   maxFrameSeconds: 0.05,
 });
+export const EMULATED_VIEW = freeze({ maxPitch: (80 * Math.PI) / 180 });
 export const RETICLE = freeze({
   color: 0xffd05a,
   hitColor: 0x69ff9c,

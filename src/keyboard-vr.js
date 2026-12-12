@@ -33,6 +33,7 @@ export class KeyboardVRControllers {
     this.pressed = new Set();
     this.yaw = this.pitch = this.drop = 0;
     this.support = new THREE.Vector3().fromArray(C.support);
+    this.headReference = null;
     for (const hand of this.hands) hand.held = true;
   }
   clearKeys() {
@@ -117,6 +118,9 @@ export class KeyboardVRControllers {
     camera.updateWorldMatrix(true, false);
     camera.getWorldPosition(this.root.position);
     camera.getWorldQuaternion(this.root.quaternion);
+    if (!this.headReference) this.headReference = this.root.quaternion.clone();
+    const headRotation = this.headReference.clone().invert().multiply(this.root.quaternion);
+    const headAngles = new THREE.Euler().setFromQuaternion(headRotation, "YXZ");
     const stock = this.hands.find(
         (hand) => hand.inputSource.handedness === (handedness || "right"),
       ),
@@ -125,12 +129,12 @@ export class KeyboardVRControllers {
     stock.grip.position.x *= handedness === "left" ? -1 : 1;
     stock.grip.quaternion.setFromEuler(new THREE.Euler(this.pitch, this.yaw, 0, "YXZ"));
     const supportX = THREE.MathUtils.clamp(
-      this.support.x - this.yaw * C.aimSupport.x,
+      this.support.x - (this.yaw + headAngles.y) * C.aimSupport.x,
       -C.supportLimits.x,
       C.supportLimits.x,
     );
     const supportY = THREE.MathUtils.clamp(
-      this.support.y + this.pitch * C.aimSupport.y,
+      this.support.y + (this.pitch + headAngles.x) * C.aimSupport.y,
       -C.supportLimits.y,
       C.supportLimits.y,
     );

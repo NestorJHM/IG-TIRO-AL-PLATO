@@ -96,6 +96,16 @@ try {
         this.controllers=[new THREE.Group(),new THREE.Group()];
         this.grips=[new THREE.Group(),new THREE.Group()];
         this.xr.getController=i=>this.controllers[i];this.xr.getControllerGrip=i=>this.grips[i];
+        this.xr.viewerPose=null;
+        this.xr.getCamera=camera=>{
+          if(this.xr.viewerPose){
+            camera.position.copy(this.xr.viewerPose.position);
+            camera.quaternion.copy(this.xr.viewerPose.quaternion);
+          }
+          if(camera.parent)camera.parent.updateMatrixWorld(true);
+          else camera.updateMatrixWorld(true);
+          return camera;
+        };
         this.xr.setReferenceSpaceType=()=>{};globalThis.__vrFlow.renderer=this;
       }
       setPixelRatio(){} setSize(){}
@@ -140,7 +150,7 @@ try {
   }
   await import(pathToFileURL(join(dir, "main.js")).href);
   const { renderer, game, session } = globalThis.__vrFlow;
-  const { CONTROLS, HUD, KEYBOARD_VR, RETICLE, SHOTGUN } = await import(
+  const { CONTROLS, EMULATED_VIEW, HUD, KEYBOARD_VR, PLAYER, RETICLE, SHOTGUN } = await import(
     pathToFileURL(join(dir, "config.js")).href
   );
   const THREE = await import(pathToFileURL(join(dir, "three-real.js")).href);
@@ -565,8 +575,104 @@ try {
   exit();
   key(k.toggle);
   assert.equal(el("keyboard-vr").checked, true, "V se ignora en la bienvenida");
+
+  window.CustomWebXRPolyfill = true;
+  renderer.xr.viewerPose = {
+    position: new THREE.Vector3(0, PLAYER.eyeHeight, 0),
+    quaternion: new THREE.Quaternion(),
+  };
+  enter();
+  const trackedCamera = renderer.camera;
+  const headPosition = trackedCamera.getWorldPosition(new THREE.Vector3());
+  const stockGrip = renderer.scene.getObjectByName("keyboard-left-grip");
+  const frontGrip = renderer.scene.getObjectByName("keyboard-right-grip");
+  const supportLocal = () =>
+    stockGrip.worldToLocal(frontGrip.getWorldPosition(new THREE.Vector3()));
+  const initialSupport = supportLocal();
+  const virtualSupport = renderer.scene.getObjectByName("support-hand");
+  const initialHand = virtualSupport.getWorldPosition(new THREE.Vector3());
+  const pointHead = (pitch, yaw = 0, roll = 0) => {
+    renderer.xr.viewerPose.quaternion.setFromEuler(new THREE.Euler(pitch, yaw, roll, "YXZ"));
+    frame(0.02);
+  };
+  pointHead(0, -0.4);
+  assert.ok(
+    supportLocal().x > initialSupport.x + 0.03,
+    "Mirar a la derecha desplaza el apoyo sin flechas",
+  );
+  assert.ok(
+    virtualSupport.getWorldPosition(new THREE.Vector3()).distanceTo(initialHand) > 0.05,
+    "La mano visible acompaña al visor en el mismo fotograma",
+  );
+  pointHead(0, 0.4);
+  assert.ok(
+    supportLocal().x < initialSupport.x - 0.03,
+    "Mirar a la izquierda desplaza el apoyo a la izquierda",
+  );
+  pointHead(0.6);
+  assert.ok(supportLocal().y > initialSupport.y + 0.05, "Mirar arriba eleva el apoyo sin teclas");
+  pointHead(-0.6);
+  assert.ok(supportLocal().y < initialSupport.y - 0.05, "Mirar abajo baja el apoyo sin teclas");
+
+  const headForward = () =>
+    new THREE.Vector3(0, 0, -1).applyQuaternion(
+      trackedCamera.getWorldQuaternion(new THREE.Quaternion()),
+    );
+  for (const pitch of [-1.2, -1.5, -1.7, -2]) {
+    pointHead(pitch);
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(
+      trackedCamera.getWorldQuaternion(new THREE.Quaternion()),
+    );
+    assert.ok(
+      up.y >= Math.cos(EMULATED_VIEW.maxPitch) - 1e-8,
+      "El horizonte nunca queda invertido",
+    );
+    assert.ok(headForward().z < 0, "Pasar de la vertical no da media vuelta a la vista");
+    assert.ok(
+      trackedCamera.getWorldPosition(new THREE.Vector3()).distanceTo(headPosition) < 1e-8,
+      "El límite de giro no desplaza al jugador ni lo mete bajo el suelo",
+    );
+  }
+  const lowest = headForward().y;
+  pointHead(-1.9);
+  assert.ok(
+    headForward().y > lowest + 0.01,
+    "Volver a subir responde inmediatamente después del límite",
+  );
+  for (const pitch of [-1, 0, 1, 1.5, 1.7, 2]) {
+    pointHead(pitch);
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(
+      trackedCamera.getWorldQuaternion(new THREE.Quaternion()),
+    );
+    assert.ok(
+      up.y >= Math.cos(EMULATED_VIEW.maxPitch) - 1e-8,
+      "Mirar arriba tampoco invierte el horizonte",
+    );
+  }
+  assert.ok(
+    headForward().y <= Math.sin(EMULATED_VIEW.maxPitch) + 1e-8,
+    "La vista tampoco sobrepasa el límite superior",
+  );
+  exit();
+  assert.ok(
+    renderer.scene.getObjectByName("player-rig").quaternion.angleTo(new THREE.Quaternion()) < 1e-8,
+    "Salir restaura el origen del jugador",
+  );
+  window.CustomWebXRPolyfill = false;
+  renderer.xr.viewerPose.quaternion.setFromEuler(new THREE.Euler(0, 0, 0.4));
+  enter();
+  assert.ok(
+    Math.abs(
+      trackedCamera
+        .getWorldQuaternion(new THREE.Quaternion())
+        .dot(renderer.xr.viewerPose.quaternion),
+    ) >
+      1 - 1e-10,
+    "El visor real conserva su seguimiento sin el límite del emulador",
+  );
+  exit();
   console.log(
-    "OK: escritorio y VR; mira con contraste; mandos VR por teclado; agarres independientes; aciertos; gesto B abrir/cargar/cerrar; pausa; selección de lado; vuelta a mandos reales.",
+    "OK: escritorio y VR; apoyo ligado a la mirada; horizonte estable y límites del emulador; seguimiento nativo intacto; recarga; pausa y selección de lado.",
   );
 } finally {
   for (const name of files) {
