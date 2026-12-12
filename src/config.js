@@ -119,6 +119,7 @@ export const KEYBOARD_VR = freeze({
 export const EMULATED_VIEW = freeze({
   maxPitch: (75 * Math.PI) / 180,
   maxYaw: Math.PI / 2,
+  hideOriginIndicator: true,
 });
 export const RETICLE = freeze({
   color: 0xffd05a,

@@ -11,9 +11,13 @@ export class EmulatedView {
     this.basePosition = null;
     this.previous = null;
     this.rotation = new THREE.Euler(0, 0, 0, "YXZ");
+    this.originIndicator = null;
+    this.originWasVisible = false;
   }
 
   reset() {
+    if (this.originIndicator) this.originIndicator.visible = this.originWasVisible;
+    this.originIndicator = null;
     if (this.baseRotation) {
       this.playerRig.quaternion.copy(this.baseRotation);
       this.playerRig.position.copy(this.basePosition);
@@ -23,6 +27,7 @@ export class EmulatedView {
   }
 
   update(headRotation, headPosition) {
+    this.hideOriginIndicator();
     const raw = new THREE.Euler().setFromQuaternion(headRotation, "YXZ");
     // Al cruzar la vertical, Euler intercambia el giro de cabeza por media vuelta.
     if (Math.abs(raw.z) > Math.PI / 2) {
@@ -60,5 +65,28 @@ export class EmulatedView {
       .add(headPosition.clone().applyQuaternion(this.baseRotation))
       .sub(headPosition.clone().applyQuaternion(this.playerRig.quaternion));
     this.playerRig.updateMatrixWorld(true);
+  }
+
+  hideOriginIndicator() {
+    if (!EMULATED_VIEW.hideOriginIndicator || this.originIndicator) return;
+    // IWER expone los controles de su capa 3D; el anillo pertenece a esa escena.
+    const handles = globalThis.window?.transformHandles;
+    let overlay = handles?.get?.("left") || handles?.get?.("right");
+    while (overlay?.parent) overlay = overlay.parent;
+    if (!overlay?.isScene) return;
+    const indicator = overlay.children.find((object) => {
+      const geometry = object.geometry;
+      return (
+        object.isMesh &&
+        ["RingGeometry", "RingBufferGeometry"].includes(geometry?.type) &&
+        geometry.parameters?.innerRadius === 0.25 &&
+        geometry.parameters.outerRadius === 0.27 &&
+        object.material?.color?.getHex?.() === 0xffffff
+      );
+    });
+    if (!indicator) return;
+    this.originIndicator = indicator;
+    this.originWasVisible = indicator.visible;
+    indicator.visible = false;
   }
 }

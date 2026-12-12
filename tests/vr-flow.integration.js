@@ -603,12 +603,36 @@ try {
     "Fuera de VR no se muestran los mandos simulados",
   );
 
+  // La extensión dibuja el indicador en una escena distinta a la del juego.
+  const emulatorOverlay = new THREE.Scene();
+  const overlayRig = new THREE.Group(),
+    overlayHandle = new THREE.Group();
+  emulatorOverlay.add(overlayRig);
+  overlayRig.add(overlayHandle);
+  const originIndicator = new THREE.Mesh(
+    new THREE.RingGeometry(0.25, 0.27, 32),
+    new THREE.MeshBasicMaterial({ color: 0xffffff }),
+  );
+  originIndicator.rotation.x = -Math.PI / 2;
+  const otherOverlayRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.1, 0.12, 32),
+    new THREE.MeshBasicMaterial({ color: 0xffffff }),
+  );
+  emulatorOverlay.add(originIndicator, otherOverlayRing);
+  window.transformHandles = new Map([["right", overlayHandle]]);
   window.CustomWebXRPolyfill = true;
   renderer.xr.viewerPose = {
     position: new THREE.Vector3(0, PLAYER.eyeHeight, 0),
     quaternion: new THREE.Quaternion(),
   };
   enter();
+  assert.equal(originIndicator.visible, false, "Se oculta solo el anillo de origen del emulador");
+  assert.equal(otherOverlayRing.visible, true, "No se ocultan otros elementos de su capa 3D");
+  assert.equal(
+    renderer.scene.getObjectByName("shotgun-reticle").visible,
+    true,
+    "La mira de la escopeta sigue visible",
+  );
   const trackedCamera = renderer.camera;
   const headPosition = trackedCamera.getWorldPosition(new THREE.Vector3());
   const stockGrip = renderer.scene.getObjectByName("keyboard-left-grip");
@@ -647,6 +671,7 @@ try {
     );
   for (const pitch of [-1.2, -1.5, -1.7, -2]) {
     pointHead(pitch);
+    assert.equal(originIndicator.visible, false, "El anillo no reaparece al superar maxPitch");
     const up = new THREE.Vector3(0, 1, 0).applyQuaternion(
       trackedCamera.getWorldQuaternion(new THREE.Quaternion()),
     );
@@ -711,8 +736,14 @@ try {
     "Salir restaura el origen del jugador",
   );
   window.CustomWebXRPolyfill = false;
+  assert.equal(originIndicator.visible, true, "Salir restaura el indicador de la extensión");
   renderer.xr.viewerPose.quaternion.setFromEuler(new THREE.Euler(0, 0, 0.4));
   enter();
+  assert.equal(
+    originIndicator.visible,
+    true,
+    "El seguimiento nativo no altera la capa del emulador",
+  );
   assert.ok(
     Math.abs(
       trackedCamera
@@ -723,6 +754,7 @@ try {
     "El visor real conserva su seguimiento sin el límite del emulador",
   );
   exit();
+  delete window.transformHandles;
   console.log(
     "OK: VR; apoyo ligado a la mirada; horizonte estable y límites del emulador; seguimiento nativo intacto; recarga; pausa y selección de lado.",
   );

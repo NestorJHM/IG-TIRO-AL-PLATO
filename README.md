@@ -78,6 +78,8 @@ Al apuntar con las flechas, el apoyo también se desplaza en la misma dirección
 
 Con los mandos simulados por teclado, la escopeta y el apoyo también acompañan la mirada. C toma la orientación actual del visor como nueva postura de referencia. En Immersive Web Emulator, la cámara mantiene el horizonte derecho, limita la inclinación a **±75°** respecto al suelo y el giro horizontal a **±90°** desde el frente, un recorrido total de **180°**. Los límites no se aplican al seguimiento de un visor real.
 
+El anillo blanco del origen pertenece a la capa 3D de Immersive Web Emulator. Durante la sesión se oculta para que no siga desplazándose sobre la vista limitada del juego. `EMULATED_VIEW.hideOriginIndicator` permite volver a mostrarlo. Al salir se restaura su visibilidad anterior. La detección usa los controles que expone la extensión; si una versión no los expone, no se modifica su capa.
+
 ## Configuración
 
 Los parámetros ajustables están en **src/config.js**:
@@ -90,7 +92,7 @@ Los parámetros ajustables están en **src/config.js**:
 | `AIM` | Encogimiento por movimiento, crecimiento por acierto, límites y congelación tras fallo |
 | `CONTROLS` | Teclas y sus etiquetas |
 | `KEYBOARD_VR` | Teclas, posturas de los mandos simulados, velocidades, límites de movimiento y apertura |
-| `EMULATED_VIEW` | Inclinación y giro horizontal máximos de la cámara del visor emulado |
+| `EMULATED_VIEW` | Límites de la cámara del visor emulado y visibilidad de su indicador de origen |
 | `RETICLE` | Colores, grosor del aro, contorno, punto y cruz central |
 | `PLAYER`, `PLAYER_POSITION`, `DOCK` | Posición del jugador, pantalán y separación calculada a un metro de su extremo |
 | `TWO_HAND` | Distancias de agarre, ángulos y tolerancias del gesto |
