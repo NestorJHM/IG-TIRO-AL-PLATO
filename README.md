@@ -41,6 +41,8 @@ Los cuadros de diestro y zurdo ocupan juntos el 60 % del ancho y del alto de la 
 
 Todos los textos del juego usan **Press Start 2P**, una fuente pixelada incluida en `assets/fonts/` junto a su licencia SIL OFL. Se carga antes de dibujar los paneles para evitar que conserven una fuente de sustitución. Las texturas de los textos se muestran sin suavizado.
 
+La ayuda de **TAB** incluye la ilustración de agarre de `assets/images/vr-grip-guide.png`, con los dos mandos visibles en las manos y la escopeta virtual superpuesta. La imagen conserva sus proporciones; debajo aparece el resumen de controles para mandos físicos o teclado. Abrir la ayuda pausa la partida y pulsar TAB de nuevo la reanuda.
+
 ## Controles
 
 - **TAB**: abre las instrucciones; pausa y reanuda el juego.

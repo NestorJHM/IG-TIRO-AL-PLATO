@@ -72,6 +72,13 @@ export function createVRPanels(camera) {
     previousScore = "",
     previousHelp = "";
 
+  const helpImage = document.createElement("img");
+  let illustrationReady = false;
+  helpImage.onload = () => {
+    illustrationReady = true;
+  };
+  helpImage.src = new URL(VR_HELP.illustration, import.meta.url).href;
+
   function layoutPanels(viewCamera) {
     const bounds = getViewBounds(viewCamera, HUD.distance);
     const portrait = bounds.width < bounds.height;
@@ -102,8 +109,8 @@ export function createVRPanels(camera) {
     );
     const helpBounds = getViewBounds(viewCamera, -VR_HELP.position.z);
     const helpScale = Math.min(
-      (helpBounds.width * 0.76) / VR_HELP.worldWidth,
-      (helpBounds.height * 0.86) / VR_HELP.worldHeight,
+      (helpBounds.width * VR_HELP.viewportWidth) / VR_HELP.worldWidth,
+      (helpBounds.height * VR_HELP.viewportHeight) / VR_HELP.worldHeight,
     );
     helpPanel.scale.setScalar(helpScale);
     helpPanel.position.x = (helpBounds.left + helpBounds.right) / 2;
@@ -125,50 +132,54 @@ export function createVRPanels(camera) {
           "G / H: AGARRES",
           `B: ABRIR ${SHOTGUN.reloadSeconds} s Y SOLTAR`,
           "C: CENTRAR LOS MANDOS",
-          "V: VOLVER A MANDOS REALES",
+          "V: MANDOS REALES",
         ]
       : [
-          `CULATA: MANO ${session.handedness === "left" ? "IZQUIERDA" : "DERECHA"}`,
+          `CULATA: ${session.handedness === "left" ? "IZQUIERDA" : "DERECHA"}`,
           "OTRA MANO: GUARDAMANOS",
-          "MANTEN PULSADOS AMBOS AGARRES",
-          "GATILLO: EMPEZAR / DISPARAR",
-          "RECARGA: BAJA EL GUARDAMANOS",
-          `ESPERA ${SHOTGUN.reloadSeconds} s Y VUELVE A SUBIR`,
-          "C: RECALIBRAR EN EL HOMBRO",
+          "MANTEN AMBOS AGARRES",
+          "GATILLO: DISPARAR",
+          "RECARGA: BAJA APOYO",
+          `ESPERA ${SHOTGUN.reloadSeconds} s Y SUBE`,
+          "C: RECALIBRAR",
           "V: MANDOS CON TECLADO",
         ];
+    const columnWidth = (VR_HELP.width - VR_HELP.padding * 3) / 2;
     const lines = [
-      `${status.totalTandas} TANDAS DE ${status.roundSize} PLATOS`,
-      `PLATO: +${status.options.platePoints} · DOBLE PERFECTO: ${status.options.perfectDoublePoints}`,
-      `OVNI: +${status.options.ufoPoints}`,
       ...controls,
-      `${CONTROLS.labels.start}: EMPEZAR · ${CONTROLS.labels.reload}: RECARGAR`,
-      `${CONTROLS.labels.help}: CERRAR AYUDA`,
-    ].flatMap((line) => wrapText(line, 33));
-    const key = lines.join("|");
+      `${CONTROLS.labels.start}: EMPEZAR / ${CONTROLS.labels.reload}: CARGAR`,
+      `${CONTROLS.labels.help}: CONTINUAR`,
+    ].flatMap((line) => wrapText(line, Math.floor(columnWidth / VR_HELP.fontSize)));
+    const rules = `${status.totalTandas} TANDAS / PLATO +${status.options.platePoints} / DOBLE ${status.options.perfectDoublePoints} / OVNI +${status.options.ufoPoints}`;
+    const key = `${illustrationReady}|${rules}|${lines.join("|")}`;
     if (key === previousHelp) return;
     previousHelp = key;
     helpContext.clearRect(0, 0, VR_HELP.width, VR_HELP.height);
     helpContext.fillStyle = HUD.background;
     helpContext.fillRect(0, 0, VR_HELP.width, VR_HELP.height);
+    let imageHeight = 0;
+    if (illustrationReady) {
+      imageHeight = Math.round((VR_HELP.width * helpImage.naturalHeight) / helpImage.naturalWidth);
+      helpContext.imageSmoothingEnabled = false;
+      helpContext.drawImage(helpImage, 0, 0, VR_HELP.width, imageHeight);
+    }
+    const headingY = imageHeight + VR_HELP.padding + VR_HELP.headingSize;
     helpContext.fillStyle = HUD.foreground;
     helpContext.textAlign = "left";
     helpContext.font = `${VR_HELP.headingSize}px ${RETRO_FONT}`;
-    helpContext.fillText(
-      "PAUSA · CONTROLES",
-      VR_HELP.padding,
-      VR_HELP.headingY,
-      VR_HELP.width - VR_HELP.padding * 2,
-    );
+    helpContext.fillText("PAUSA / CONTROLES", VR_HELP.padding, headingY);
     helpContext.font = `${VR_HELP.fontSize}px ${RETRO_FONT}`;
-    lines.forEach((line, i) =>
+    helpContext.fillText(rules, VR_HELP.padding, headingY + VR_HELP.lineHeight);
+    const rows = Math.ceil(lines.length / 2);
+    lines.forEach((line, index) => {
+      const column = Math.floor(index / rows);
+      const row = index % rows;
       helpContext.fillText(
         line,
-        VR_HELP.padding,
-        VR_HELP.firstLineY + i * VR_HELP.lineHeight,
-        VR_HELP.width - VR_HELP.padding * 2,
-      ),
-    );
+        VR_HELP.padding + column * (columnWidth + VR_HELP.padding),
+        headingY + (row + 2) * VR_HELP.lineHeight,
+      );
+    });
     helpTexture.needsUpdate = true;
   }
 

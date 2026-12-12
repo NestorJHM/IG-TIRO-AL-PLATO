@@ -444,17 +444,18 @@ export const HUD = freeze({
   instructionLineHeight: 48,
 });
 export const VR_HELP = freeze({
-  width: 1024,
-  height: 1024,
+  width: 1600,
+  height: 1280,
+  illustration: "../assets/images/vr-grip-guide.png",
   position: { x: 0, y: 0, z: -1.7 },
-  worldWidth: 1.55,
-  worldHeight: 1.55,
-  padding: 48,
-  headingY: 68,
+  worldWidth: 2,
+  worldHeight: 1.6,
+  viewportWidth: 0.92,
+  viewportHeight: 0.92,
+  padding: 40,
   headingSize: 40,
-  fontSize: 28,
+  fontSize: 32,
   lineHeight: 44,
-  firstLineY: 132,
   renderOrder: 1001,
 });
 export const AIM_ALIGNMENT = freeze({ distance: 30, iterations: 4 });
