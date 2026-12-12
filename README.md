@@ -1,5 +1,9 @@
 # Tiro al plato · Escritorio y VR
 
+[Abrir en CodeSandbox](https://codesandbox.io/p/sandbox/github/NestorJHM/IG-TIRO-AL-PLATO/tree/master)
+
+El enlace importa la rama `master` como sandbox web para editar y probar el juego en el navegador. CodeSandbox ha retirado la integración de repositorios; esta importación no mantiene una sincronización Git automática.
+
 Práctica con Three.js 0.126 y WebXR. Se necesita conexión para cargar Three.js.
 
 Desde esta carpeta:
