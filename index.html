@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tiro al plato · Escritorio y VR</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main id="welcome" class="welcome">
+      <header class="welcome-header">
+        <p class="eyebrow">ESCRITORIO Y REALIDAD VIRTUAL</p>
+        <h1>Tiro al plato <span>en el lago</span></h1>
+        <p class="intro">El lago te espera. Sujeta la escopeta, apunta y consigue tu doble perfecto.</p>
+      </header>
+      <div class="welcome-grid">
+        <section class="entry-card" aria-labelledby="entry-title">
+          <p class="step">01 · PREPÁRATE</p>
+          <h2 id="entry-title">Elige cómo jugar</h2>
+          <p id="session-message" role="status">Juega con ratón y teclado o entra con tu visor VR.</p>
+          <label id="participant-label" for="participant-input">Participante</label>
+          <input id="participant-input" autocomplete="off" />
+          <button id="desktop-entry" class="primary-button">Jugar sin VR</button>
+          <p class="device-note">Ratón para apuntar · clic para disparar · S para empezar · R para recargar.</p>
+          <label class="simulation-option"><input id="keyboard-vr" type="checkbox" /> Simular mandos VR con teclado</label>
+          <p id="keyboard-vr-hint" class="device-note"></p>
+          <div id="vr-entry" aria-label="Acceso a realidad virtual"></div>
+          <p class="device-note">Para VR necesitas un visor, dos mandos y un navegador compatibles con WebXR.</p>
+          <section id="session-summary" class="session-summary" aria-label="Estado de la partida" hidden>
+            <h3 id="score-info"></h3>
+            <p id="round-info"></p><p id="ammo-info"></p>
+            <p id="launch-info"></p><p id="shot-info"></p>
+            <p id="bonus-info" hidden></p>
+          </section>
+        </section>
+        <section id="instructions" class="instruction-card" aria-labelledby="help-title">
+          <p class="step">02 · CÓMO JUGAR</p>
+          <h2 id="help-title">Una escopeta. Dos manos.</h2>
+          <p id="match-rules"></p><p id="score-rules"></p>
+          <p><strong>En escritorio:</strong> verás la escopeta y las manos al entrar. Pulsa S o clic para empezar, elige diestro o zurdo y apunta moviendo el ratón. Clic izquierdo dispara y R recarga. TAB abre la ayuda y pausa; Esc vuelve al menú.</p>
+          <ol class="grip-guide">
+            <li><strong>Empieza dentro de VR.</strong> Pulsa S o el gatillo para mostrar la elección de mano.</li>
+            <li><strong>Elige diestro o zurdo.</strong> Apunta a uno de los dos recuadros grandes y pulsa el gatillo. Diestro: culata en la derecha. Zurdo: culata en la izquierda.</li>
+            <li><strong>Sujeta y apunta.</strong> Mantén ambos agarres, con la otra mano en el guardamanos. La postura inicial se calibra hacia el centro del visor y comienza la primera tanda.</li>
+            <li><strong>Dispara con la culata.</strong> Su gatillo dispara durante la tanda y prepara la siguiente, igual que S.</li>
+            <li><strong>Abre, carga y cierra.</strong> Baja el guardamanos manteniendo orientada la culata, espera a que cargue y vuelve a subir la mano para cerrar.</li>
+          </ol>
+          <p id="aim-rules" class="aim-note"></p>
+          <h3>Teclas de juego</h3>
+          <ul id="keyboard-rules" class="keyboard-rules"></ul>
+          <p id="key-hint" class="key-hint"></p>
+          <h3>Mandos VR con teclado</h3>
+          <p>Marca la opción antes de entrar en VR o pulsa V dentro de la sesión. Ambos agarres empiezan sujetos. S o Espacio empieza; 1 elige zurdo y 2 diestro.</p>
+          <ul class="keyboard-rules"><li>Flechas: apuntar con los dos mandos. Espacio: gatillo de la culata.</li><li>G / H: soltar o agarrar culata / guardamanos.</li><li>I / K: subir o bajar el apoyo. J / L: moverlo a los lados. U / O: acercarlo o alejarlo.</li><li>Mantén B para abrir la escopeta, espera la carga y suelta para cerrar. R también recarga. C centra los mandos.</li><li>TAB: consultar las teclas y pausar. V: volver a los mandos reales.</li></ul>
+        </section>
+      </div>
+      <section id="results-section" class="results-card" hidden>
+        <h2>Resultados por participante</h2>
+        <div class="table-scroll"><table><thead><tr><th>Participante</th><th>Puntos</th><th>Platos</th><th>Dobles</th><th>Ovnis</th></tr></thead><tbody id="results-body"></tbody></table></div>
+      </section>
+    </main>
+    <div id="desktop-ui" hidden>
+      <nav class="desktop-toolbar" aria-label="Controles de escritorio">
+        <button id="desktop-menu">Menú · Esc</button>
+        <button id="desktop-help-toggle">Ayuda · TAB</button>
+      </nav>
+      <section id="desktop-hud" class="desktop-hud" aria-label="Estado de la partida">
+        <p id="desktop-score"></p><strong id="desktop-ammo"></strong>
+        <p id="desktop-status"></p><p id="desktop-feedback"></p>
+      </section>
+      <div id="desktop-hand-menu" class="desktop-overlay" hidden>
+        <section class="desktop-panel" aria-labelledby="desktop-hand-title">
+          <p class="eyebrow">ANTES DE LA PRIMERA TANDA</p>
+          <h2 id="desktop-hand-title">Elige tu lado</h2>
+          <p>La escopeta se apoyará en el hombro que elijas.</p>
+          <div class="desktop-hand-choices">
+            <button id="desktop-left"><strong>ZURDO</strong><span>Hombro izquierdo</span></button>
+            <button id="desktop-right"><strong>DIESTRO</strong><span>Hombro derecho</span></button>
+          </div>
+        </section>
+      </div>
+      <div id="desktop-help" class="desktop-overlay" hidden>
+        <section class="desktop-panel" aria-labelledby="desktop-help-title">
+          <p class="eyebrow">PARTIDA EN PAUSA</p>
+          <h2 id="desktop-help-title">Controles de escritorio</h2>
+          <dl><dt>Ratón</dt><dd>Apuntar con la escopeta</dd><dt>Clic izquierdo</dt><dd>Disparar o preparar la siguiente tanda</dd><dt>S</dt><dd>Empezar o preparar la siguiente tanda</dd><dt>R</dt><dd>Recargar los dos cartuchos</dd><dt>TAB</dt><dd>Abrir o cerrar la ayuda</dd><dt>Esc</dt><dd>Cerrar esta ayuda o volver al menú</dd></dl>
+          <p>Un punto por plato; tres en total por doble perfecto con dos disparos sin fallar ni recargar. Ovni: cinco puntos.</p>
+          <button id="desktop-help-close" class="primary-button">Continuar jugando</button>
+        </section>
+      </div>
+    </div>
+    <script type="module" src="./src/main.mjs"></script>
+  </body>
+</html>

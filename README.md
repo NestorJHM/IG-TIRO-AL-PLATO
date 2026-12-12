@@ -1,0 +1,101 @@
+# Tiro al plato · Escritorio y VR
+
+Práctica con Three.js 0.126 y WebXR. Se necesita conexión para cargar Three.js.
+
+Desde esta carpeta:
+
+```powershell
+python -m http.server 8017 --bind 127.0.0.1
+```
+
+Abrir http://localhost:8017. Para probar en un visor desde otro dispositivo, servir mediante HTTPS o usar una conexión de desarrollo que proporcione un contexto seguro para WebXR.
+
+La bienvenida permite elegir **Jugar sin VR** o entrar con el visor. En escritorio se muestran inmediatamente la escopeta y las manos y se juega con ratón y teclado. En VR se mantienen los dos mandos y la recarga por gesto. Ambos modos comparten las reglas, los puntos y el progreso; volver al menú pausa la partida para poder cambiar de modo.
+
+Pulsa **S**, clic en escritorio o el gatillo en VR para empezar. Antes de la primera tanda aparecen dos paneles grandes: **DIESTRO** y **ZURDO**. En escritorio se eligen con clic; en VR apunta a uno con el mando y pulsa el gatillo. Diestro asigna la culata a la derecha y el guardamanos a la izquierda; zurdo invierte los papeles. En VR la cuenta atrás espera a que ambos agarres estén sujetos.
+
+Al sujetar la escopeta por primera vez, su postura se calibra desde el hombro para que la proyección del cañón pase por el centro del visor. Los dos cañones quedan delante de la cámara y la culata entra desde el borde inferior del lado elegido. Después se conserva la puntería libre a dos manos. Se muestran manos y antebrazos de estilo sencillo en lugar de modelos de mandos: una mano rodea la empuñadura y la otra el guardamanos, acompañando la apertura de los cañones. Salir de VR vuelve a mostrar la bienvenida y pausa la partida; al volver a entrar se conserva el progreso y la mano elegida. Cada nuevo participante vuelve a elegir.
+
+## Partida
+
+Cada participante juega **cinco tandas de dos platos**, una por cada ronda de dificultad: diez platos en total. Las velocidades y el abanico de elevaciones progresan por ronda. Hay dos cartuchos; se recarga manualmente antes de preparar otra tanda.
+
+- Un plato: 1 punto.
+- Dos platos con dos disparos acertados y sin recargar: 3 puntos **en total** por la tanda.
+- Dos platos con un único disparo: 2 puntos, según la regla acordada de doble perfecto con dos disparos.
+- Ovni: 5 puntos adicionales. Solo se puede cobrar una vez por aparición. No cuenta como plato ni como tanda.
+
+Los resultados por participante se conservan en la bienvenida durante la sesión de la página.
+
+## Controles
+
+- **Ratón**, en escritorio: apuntar. **Clic izquierdo**: disparar o preparar la siguiente tanda.
+- **TAB**, en ambos modos: abre las instrucciones; pausa y reanuda el juego.
+- **S o gatillo de la culata**, en VR: empezar o preparar la siguiente tanda. Durante una tanda, el gatillo dispara. S funciona también en escritorio.
+- **R**, en ambos modos: recargar.
+- **Esc**, en escritorio: cerrar la ayuda o volver al menú. La partida se conserva en pausa.
+- **VR**: mantener el agarre de la mano elegida para sujetar la culata y el de la otra mano para sujetar el guardamanos.
+- **Recarga por gesto**: bajar el guardamanos manteniendo la orientación de la culata, esperar a que cargue y volver a subirlo para cerrar. Cerrar antes de tiempo cancela la carga.
+
+Los movimientos bruscos reducen la mira y su cono real de dispersión. Los aciertos los aumentan. Tras fallar, el tamaño se congela hasta la siguiente tanda. Los límites, velocidades y ganancias son configurables.
+
+La mira usa un aro amarillo grueso con contorno oscuro, un punto blanco y una cruz central. Se dibuja con contraste sobre el paisaje en escritorio y VR. Su tamaño conserva la relación con la dispersión de los perdigones.
+
+## Mandos VR con teclado
+
+Marca **Simular mandos VR con teclado** antes de entrar con el botón VR, o pulsa **V** dentro de la sesión. Se simulan los dos mandos y ambos agarres empiezan sujetos. Hace falta una sesión WebXR con visor real o emulado; esta opción sustituye a los mandos. Desactívala con V para volver a usar los mandos físicos y agárralos de nuevo.
+
+| Tecla | Acción |
+| --- | --- |
+| S / Espacio | Empezar o preparar otra tanda; Espacio dispara durante la tanda |
+| 1 / 2 | Elegir zurdo / diestro cuando aparecen los recuadros |
+| Flechas | Orientar los dos mandos para apuntar |
+| G / H | Soltar o agarrar culata / guardamanos, de forma independiente |
+| I / K | Subir / bajar la mano de apoyo |
+| J / L | Mover el apoyo a izquierda / derecha |
+| U / O | Alejar / acercar el apoyo |
+| B | Mantener para abrir, esperar a que indique carga lista y soltar para cerrar |
+| R | Recarga automática con apertura animada |
+| C | Centrar los mandos y volver a sujetar ambos agarres |
+| TAB | Ayuda dentro de VR y pausa |
+| V | Alternar teclado y mandos reales |
+
+B mueve el mando delantero respecto a la culata: usa el mismo detector de apertura, tiempo de carga y cierre que el gesto físico. Cerrar pronto cancela la carga. Las teclas no mueven mandos fuera de VR, y la ayuda y la pérdida de foco limpian las teclas mantenidas para evitar movimientos continuos involuntarios.
+
+## Configuración
+
+Los parámetros ajustables están en **src/config.mjs**:
+
+| Constante | Parámetros |
+| --- | --- |
+| `ARCADE` | Participante inicial, tandas por ronda, platos por tanda, puntuación, dificultad y tiempo de preparación |
+| `SHOTGUN` | Cartuchos, recarga, dispersión, perdigones, retroceso y efectos |
+| `AIM` | Encogimiento por movimiento, crecimiento por acierto, límites y congelación tras fallo |
+| `CONTROLS` | Teclas y sus etiquetas |
+| `DESKTOP` | Botón del ratón, hombro de previsualización y distancia de convergencia de la mira |
+| `KEYBOARD_VR` | Teclas, posturas de los mandos simulados, velocidades, límites de movimiento y apertura |
+| `RETICLE` | Colores, grosor del aro, contorno, punto y cruz central |
+| `PLAYER`, `PLAYER_POSITION`, `DOCK` | Posición del jugador, pantalán y separación calculada a un metro de su extremo |
+| `TWO_HAND` | Distancias de agarre, ángulos y tolerancias del gesto |
+| `AIM_ALIGNMENT`, `HAND_SELECTION` | Calibración del cañón al centro del visor y paneles de elección de mano |
+| `UFO` | Intervalos, velocidad, sentido aleatorio, altura, tamaño y aspecto |
+| `FLIGHT`, `MACHINE`, `LAKE` | Física, máquina y superficie de caída |
+| `CLAY_MODEL`, `GUN_MODEL` | Perfiles, relieves, dimensiones y materiales de los modelos |
+| `GUN_VIEW`, `VIRTUAL_HANDS` | Posición desde el hombro, separación de la cámara, agarres, dedos, antebrazos y colores |
+| `HUD`, `VR_HELP`, `VISUAL`, `SCENERY` | Panel inferior, ayuda inmersiva, iluminación, sol, agua, vegetación y paisaje |
+
+El número de rondas se deriva del array `ARCADE.rounds`. Cada entrada tiene `tandas: 1`; cambiarlo a `5` en las cinco entradas produciría 25 tandas de dos platos, sin cambiar la lógica del juego.
+
+## Comprobaciones
+
+```powershell
+node --test tests/game.test.mjs tests/arcade.test.mjs tests/two-hand.test.mjs tests/vr-session.test.mjs
+node tests/two-hand.integration.mjs
+node tests/vr-flow.integration.mjs
+```
+
+Las pruebas de integración necesitan Internet y usan Three.js oficial en archivos temporales. Comprueban los modelos, los impactos con mandos, teclado y ratón, los agarres independientes, la recarga B abrir/cargar/cerrar, la elección de lado, las pausas, la vuelta a mandos físicos y el cambio entre escritorio y VR conservando la partida. La comodidad del gesto y el encuadre final de VR deben comprobarse en el visor.
+
+`tests/pose-preview.html` permite inspeccionar únicamente el modelo desde la cámara, invertir los agarres y abrir la escopeta. Es una herramienta visual de desarrollo independiente del juego.
+
+`tests/keyboard-vr-preview.html` renderiza el controlador de disparo real con una sesión XR simulada para revisar la mira, la selección de lado, los agarres y las teclas sin visor. Es una herramienta de desarrollo con blancos estáticos, independiente de la partida principal.
