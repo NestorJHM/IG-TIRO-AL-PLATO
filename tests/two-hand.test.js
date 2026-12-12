@@ -79,3 +79,64 @@ test("recuperar el seguimiento conserva la referencia mientras se mantienen los 
   p.front.y -= 0.3;
   assert.equal(gesture.update(p, 0.15).opened, true);
 });
+
+test("la recarga usa el eje Y del mundo aunque el mando esté girado", () => {
+  for (const axis of ["x", "y", "z"]) {
+    const gesture = new TwoHandGesture();
+    const p = pose();
+    p.up = { x: 1, y: 0, z: 0 };
+    gesture.update(p, 0.1);
+    p.front[axis] -= 0.26;
+    const state = gesture.update(p, 0.15);
+    assert.equal(state.opened, axis === "y", `Solo bajar en Y abre, no ${axis}`);
+  }
+});
+
+test("girar el mando sin trasladarlo no inicia una recarga", () => {
+  const gesture = new TwoHandGesture();
+  const p = pose();
+  gesture.update(p, 0.1);
+  p.up = { x: 0, y: Math.cos(1.2), z: Math.sin(1.2) };
+  const state = gesture.update(p, 0.2);
+  assert.equal(state.opened, false);
+  assert.equal(state.canFire, true);
+});
+
+test("mover solo en Z con el apoyo elevado no se interpreta como una bajada", () => {
+  const gesture = new TwoHandGesture();
+  const p = pose();
+  p.front.y += 0.3;
+  p.front.z = -0.2;
+  gesture.update(p, 0.1);
+  p.front.z = -0.7;
+  assert.equal(gesture.update(p, 0.2).opened, false);
+});
+
+test("mover solo la culata no abre ni cierra el arma", () => {
+  const gesture = new TwoHandGesture();
+  const p = pose();
+  gesture.update(p, 0.1);
+  p.stock.y += 0.26;
+  assert.equal(gesture.update(p, 0.2).opened, false);
+  p.stock.y = 1.3;
+  gesture.update(p, 0.1);
+  p.front.y -= 0.26;
+  assert.equal(gesture.update(p, 0.2).opened, true);
+  p.stock.y -= 0.26;
+  assert.equal(gesture.update(p, 0.2).closed, false);
+  p.stock.y = 1.3;
+  assert.equal(gesture.update(p, 0.2).closed, false);
+  p.front.y = 1.3;
+  assert.equal(gesture.update(p, 0.2).closed, true);
+});
+
+test("trasladar ambos mandos en Y no recarga y permite después bajar solo el apoyo", () => {
+  const gesture = new TwoHandGesture();
+  const p = pose();
+  gesture.update(p, 0.1);
+  p.stock.y -= 0.5;
+  p.front.y -= 0.5;
+  assert.equal(gesture.update(p, 0.2).opened, false);
+  p.front.y -= 0.26;
+  assert.equal(gesture.update(p, 0.2).opened, true);
+});

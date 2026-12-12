@@ -181,8 +181,9 @@ export const AIM = freeze({
 export const TWO_HAND = freeze({
   minDistance: 0.18,
   maxDistance: 0.85,
-  openAngle: (26 * Math.PI) / 180,
-  closeAngle: (8 * Math.PI) / 180,
+  openDistance: 0.2,
+  closeDistance: 0.05,
+  horizontalTolerance: 0.04,
   debounce: 0.12,
   minForwardFraction: 0.1,
   maxOpening: 1.05,

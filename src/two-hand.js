@@ -1,8 +1,8 @@
 import { TWO_HAND } from "./config.js";
 export { TWO_HAND } from "./config.js";
 
-// Compara la mano delantera con los ejes de la culata, no con el suelo.
-// Así, mover o inclinar las dos manos juntas sirve para apuntar, no para recargar.
+// La recarga sigue el desplazamiento vertical del guardamanos en el mundo.
+// Los giros de los mandos y los movimientos en X/Z no son gestos de recarga.
 export class TwoHandGesture {
   constructor() {
     this.reset();
@@ -14,9 +14,10 @@ export class TwoHandGesture {
     this.opening = 0;
     this.openTime = 0;
     this.closeTime = 0;
+    this.previousY = null;
   }
 
-  update({ stock, front, forward, up, held, tracked }, delta) {
+  update({ stock, front, forward, held, tracked }, delta) {
     const dx = front.x - stock.x,
       dy = front.y - stock.y,
       dz = front.z - stock.z;
@@ -40,21 +41,40 @@ export class TwoHandGesture {
         closed: false,
       };
     }
-    const pitch = Math.atan2(dx * up.x + dy * up.y + dz * up.z, alongStock);
-    if (this.baseline === null || (!this.holding && !this.open)) this.baseline = pitch;
+    if (this.baseline && this.previousY) {
+      const stockMove = stock.y - this.previousY.stock;
+      const frontMove = front.y - this.previousY.front;
+      // Trasladar las dos manos juntas no equivale a bajar el guardamanos.
+      if (stockMove * frontMove > 0) {
+        this.baseline.frontY += Math.sign(stockMove) * Math.min(Math.abs(stockMove), Math.abs(frontMove));
+      }
+    }
+    this.previousY = { stock: stock.y, front: front.y };
+    const horizontalDrift = this.baseline
+      ? Math.hypot(dx - this.baseline.x, dz - this.baseline.z) : 0;
+    if (this.baseline === null || (!this.open && (!this.holding || horizontalDrift > TWO_HAND.horizontalTolerance))) {
+      this.baseline = { x: dx, y: dy, z: dz, frontY: front.y };
+      this.openTime = 0;
+    }
     this.holding = true;
-    this.opening = Math.max(0, Math.min(TWO_HAND.maxOpening, this.baseline - pitch));
+    const relativeDrop = this.baseline.y - dy;
+    const frontDrop = this.baseline.frontY - front.y;
+    const drop = Math.max(0, Math.min(relativeDrop, frontDrop));
+    const verticalGesture = Math.hypot(dx - this.baseline.x, dz - this.baseline.z) <= TWO_HAND.horizontalTolerance;
+    this.opening = Math.min(TWO_HAND.maxOpening,
+      Math.atan2(drop, Math.max(TWO_HAND.minDistance, Math.hypot(this.baseline.x, this.baseline.z))));
     let opened = false,
       closed = false;
     if (!this.open) {
-      this.openTime = this.opening >= TWO_HAND.openAngle ? this.openTime + delta : 0;
+      this.openTime = verticalGesture && drop >= TWO_HAND.openDistance ? this.openTime + delta : 0;
       if (this.openTime >= TWO_HAND.debounce) {
         this.open = true;
         this.openTime = 0;
         opened = true;
       }
     } else {
-      this.closeTime = this.opening <= TWO_HAND.closeAngle ? this.closeTime + delta : 0;
+      const raised = Math.max(relativeDrop, frontDrop) <= TWO_HAND.closeDistance;
+      this.closeTime = verticalGesture && raised ? this.closeTime + delta : 0;
       if (this.closeTime >= TWO_HAND.debounce) {
         this.open = false;
         this.closeTime = 0;
@@ -63,7 +83,7 @@ export class TwoHandGesture {
     }
     return {
       valid: true,
-      canFire: !this.open && this.opening <= TWO_HAND.closeAngle,
+      canFire: !this.open && drop <= TWO_HAND.closeDistance,
       opening: this.opening,
       opened,
       closed,
