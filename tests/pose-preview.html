@@ -5,9 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Prueba visual de pose y manos</title>
     <style>
+      @font-face {
+        font-family: "Arcade";
+        src: url("../assets/fonts/press-start-2p.ttf") format("truetype");
+      }
       body {
         margin: 0;
-        font: 14px system-ui;
+        font:
+          10px "Arcade",
+          monospace;
+        line-height: 1.6;
       }
       canvas {
         display: block;
@@ -62,6 +69,7 @@
         TWO_HAND,
         VISUAL,
       } from "../src/config.js";
+      await document.fonts.load('16px "Arcade"');
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(VISUAL.background);
       scene.fog = new THREE.Fog(VISUAL.fogColor, VISUAL.fogNear, VISUAL.fogFar);

@@ -2,12 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { ClayGame } from "../src/game.js";
 import { VRSessionGate } from "../src/vr-session.js";
-import { getShotMessage, getTandaMessage, getVRInstruction } from "../src/messages.js";
+import { getVRInstruction } from "../src/messages.js";
 
 function setup() {
   const game = new ClayGame();
   const session = new VRSessionGate();
-  session.enter("vr");
+  session.enter();
   session.requestStart();
   session.chooseHand("right");
   const context = {
@@ -62,16 +62,6 @@ test("preparar otra tanda distingue recarga, arma abierta y nuevo jugador", () =
   assert.equal(game.awaitingStart, false);
 });
 
-test("la cuenta atrás se redondea hacia arriba y el doble informa del total de la tanda", () => {
-  const { game } = setup();
-  game.advance();
-  game.tick(0.1);
-  assert.match(getTandaMessage(game), /Lanzamiento en 3/);
-  game.lastPerfect = true;
-  assert.match(getShotMessage(game, 1, { plates: 1, ufos: 0 }), /3 puntos en la tanda/);
-  assert.match(getShotMessage(game, 1, { plates: 0, ufos: 1 }), /Ovni alcanzado.*5/);
-});
-
 test("la selección de mano conserva su elección al salir y no aparece en la bienvenida", () => {
   const { session } = setup();
   session.completeStart();
@@ -80,10 +70,10 @@ test("la selección de mano conserva su elección al salir y no aparece en la bi
   session.exit();
   assert.equal(session.handSelectionVisible, false);
   assert.equal(session.active, false);
-  session.enter("desktop");
+  session.enter();
   assert.equal(session.handSelectionVisible, true);
   assert.equal(session.chooseHand("left"), true);
   session.exit();
-  session.enter("vr");
+  session.enter();
   assert.equal(session.handedness, "left");
 });

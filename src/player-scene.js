@@ -53,13 +53,5 @@ export function createPlayerScene() {
         renderer.xr.getCamera?.(camera);
       }
     },
-    resetCamera() {
-      emulatedView.reset();
-      camera.position.set(0, PLAYER.eyeHeight, 0);
-      camera.quaternion.identity();
-      camera.scale.setScalar(1);
-      camera.fov = PLAYER.baseFov;
-      camera.updateProjectionMatrix();
-    },
   };
 }

@@ -1,5 +1,5 @@
 import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
-import { CONTROLS, DESKTOP, HAND_SELECTION, KEYBOARD_VR } from "./config.js";
+import { CONTROLS, HAND_SELECTION, KEYBOARD_VR } from "./config.js";
 import { createHandSelection } from "./hand-selection.js";
 import { KeyboardVRControllers } from "./keyboard-vr.js";
 
@@ -7,22 +7,17 @@ export function createControls({
   scene,
   camera,
   renderer,
-  getStatus,
   getSession,
-  isDesktop,
   isActive,
   onStart,
   onToggleHelp,
   onReload,
   onChooseHand,
-  onMenu,
   onFireVR,
-  onFireDesktop,
   resetTracking,
   onSimulationChange,
 }) {
   const hands = [];
-  const pointer = new THREE.Vector2();
   const simulator = new KeyboardVRControllers(scene);
   const handSelection = createHandSelection(camera);
 
@@ -98,37 +93,6 @@ export function createControls({
     onSimulationChange?.(simulator.enabled);
   }
 
-  function movePointer(event) {
-    const rect = renderer.domElement.getBoundingClientRect();
-    pointer.set(
-      THREE.MathUtils.clamp(((event.clientX - rect.left) / rect.width) * 2 - 1, -1, 1),
-      THREE.MathUtils.clamp(1 - ((event.clientY - rect.top) / rect.height) * 2, -1, 1),
-    );
-  }
-
-  function handlePointerMove(event) {
-    const session = getSession();
-    if (isDesktop() && !session.helpVisible && !session.handSelectionVisible) movePointer(event);
-  }
-
-  function handlePointerDown(event) {
-    const session = getSession();
-    if (
-      !isDesktop() ||
-      event.button !== DESKTOP.fireButton ||
-      session.helpVisible ||
-      session.handSelectionVisible
-    )
-      return;
-    event.preventDefault?.();
-    if (getStatus().awaitingStart) {
-      onStart?.();
-      return;
-    }
-    movePointer(event);
-    onFireDesktop();
-  }
-
   function handleSimulationKey(event) {
     const session = getSession();
     const keys = KEYBOARD_VR.keys;
@@ -174,11 +138,6 @@ export function createControls({
       onToggleHelp?.();
       return;
     }
-    if (isDesktop() && event.code === CONTROLS.closeHelp) {
-      event.preventDefault();
-      onMenu?.();
-      return;
-    }
     if (event.code === CONTROLS.start) {
       event.preventDefault();
       onStart?.();
@@ -189,8 +148,6 @@ export function createControls({
     }
   }
 
-  renderer.domElement.addEventListener("pointermove", handlePointerMove);
-  renderer.domElement.addEventListener("pointerdown", handlePointerDown);
   document.addEventListener("keydown", handleKeyDown);
   document.addEventListener("keyup", (event) => simulator.keyUp(event.code));
   document.addEventListener("visibilitychange", () => simulator.clearKeys());
@@ -206,14 +163,12 @@ export function createControls({
   });
 
   return {
-    pointer,
     getHandPair,
     setKeyboardSimulation,
     get keyboardEnabled() {
       return simulator.enabled;
     },
     resetPose() {
-      pointer.set(0, 0);
       simulator.reset();
     },
     hideSimulation() {

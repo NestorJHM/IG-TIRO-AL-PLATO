@@ -8,7 +8,7 @@ import { GunViewPose } from "./gun-view.js";
 import { createVirtualHands } from "./virtual-hands.js";
 import { createControls } from "./controls.js";
 import { createVRPanels } from "./vr-panels.js";
-import { DESKTOP, GUN_MODEL, GUN_VIEW, SHOTGUN, TWO_HAND, VISUAL } from "./config.js";
+import { GUN_MODEL, SHOTGUN, TWO_HAND, VISUAL } from "./config.js";
 
 export function createPelletDirections(forward, scale = 1) {
   const center = forward.clone().normalize();
@@ -52,12 +52,9 @@ export function createShooting({
   onStart,
   onToggleHelp,
   onChooseHand,
-  onMenu,
-  getMode = () => (renderer.xr.isPresenting ? "vr" : null),
   onSimulationChange,
 }) {
-  const desktop = () => getMode() === "desktop" && !renderer.xr.isPresenting;
-  const active = () => renderer.xr.isPresenting || desktop();
+  const active = () => renderer.xr.isPresenting;
   const raycaster = new THREE.Raycaster();
   raycaster.far = SHOTGUN.rayFar;
   const quaternion = new THREE.Quaternion();
@@ -88,7 +85,6 @@ export function createShooting({
     .sub(stockAnchor);
 
   if (!camera.parent) scene.add(camera);
-  // Ambos modos comparten el arma y sus efectos.
   const weapon = createWeapon(scene);
   weapon.pivot.visible = false;
   weapon.laser.visible = weapon.spreadRing.visible = false;
@@ -97,17 +93,13 @@ export function createShooting({
     scene,
     camera,
     renderer,
-    getStatus,
     getSession,
-    isDesktop: desktop,
     isActive: active,
     onStart,
     onToggleHelp,
     onReload,
     onChooseHand,
-    onMenu,
     onFireVR: triggerVR,
-    onFireDesktop: triggerDesktop,
     resetTracking,
     onSimulationChange,
   });
@@ -132,12 +124,6 @@ export function createShooting({
     raycaster.ray.direction.copy(localForward).applyQuaternion(quaternion).normalize();
   }
 
-  function triggerDesktop() {
-    updateDesktopPose();
-    aimFromMuzzle();
-    shoot();
-  }
-
   function resetCalibration() {
     calibrated = false;
     aimCorrection.identity();
@@ -155,7 +141,7 @@ export function createShooting({
     weapon.model.position.z = 0;
   }
   function syncHandedness() {
-    const selected = getSession().handedness || (desktop() ? DESKTOP.defaultHand : null);
+    const selected = getSession().handedness;
     if (selected === modelHandedness) return;
     modelHandedness = selected;
     resetCalibration();
@@ -172,37 +158,6 @@ export function createShooting({
     weapon.model.position.z = 0;
     weapon.hinge.rotation.x = 0;
     adaptiveAim.resetMotion();
-  }
-
-  function updateDesktopPose() {
-    syncHandedness();
-    camera.updateWorldMatrix(true, false);
-    const anchor = camera.localToWorld(
-      new THREE.Vector3(
-        GUN_VIEW.shoulder.x * (modelHandedness === "left" ? -1 : 1),
-        GUN_VIEW.shoulder.y,
-        GUN_VIEW.shoulder.z,
-      ),
-    );
-    raycaster.setFromCamera(controls.pointer, camera);
-    const target = raycaster.ray.at(DESKTOP.aimDistance, new THREE.Vector3());
-    weapon.pivot.quaternion.copy(
-      calibrateAim(camera, anchor, new THREE.Quaternion(), muzzleFromStock, target),
-    );
-    weapon.pivot.position
-      .copy(anchor)
-      .sub(stockAnchor.clone().applyQuaternion(weapon.pivot.quaternion));
-    weapon.pivot.visible = true;
-    weapon.inputSource = null;
-    rig = {
-      valid: true,
-      canFire: !getSession().handSelectionVisible && !getSession().helpVisible,
-      opening: 0,
-    };
-    if (virtualHands) virtualHands.stock.visible = virtualHands.support.visible = true;
-    weapon.laser.visible = weapon.spreadRing.visible = rig.canFire;
-    weapon.hinge.rotation.x = 0;
-    weapon.pivot.updateWorldMatrix(true, true);
   }
 
   function updateVRPose(delta) {
@@ -307,7 +262,7 @@ export function createShooting({
   function shoot() {
     if (!active() || getSession().helpVisible) return;
     // Una descarga consume un cartucho, aunque se lancen muchos perdigones.
-    if (!requestShot({ inVR: renderer.xr.isPresenting })) return;
+    if (!requestShot()) return;
     const targets = targetsForRaycast();
     const targetSet = new Set(targets);
     const centralDirection = raycaster.ray.direction.clone();
@@ -388,9 +343,6 @@ export function createShooting({
     weapon.spreadRing.scale.setScalar(
       Math.tan(spreadAngle) / Math.tan(THREE.MathUtils.degToRad(SHOTGUN.spreadDegrees)),
     );
-    const ringDistance = desktop() ? DESKTOP.aimDistance : SHOTGUN.ringDistance;
-    weapon.spreadRing.position.z = -ringDistance;
-    weapon.spreadRing.scale.multiplyScalar(ringDistance / SHOTGUN.ringDistance);
     if (weapon.pivot.visible && rig.canFire) {
       weapon.pivot.updateWorldMatrix(true, true);
       aimFromMuzzle();
@@ -403,10 +355,6 @@ export function createShooting({
 
   return {
     isReady() {
-      if (desktop()) {
-        updateDesktopPose();
-        return Boolean(getSession().handedness) && !getSession().handSelectionVisible;
-      }
       if (
         !renderer.xr.isPresenting ||
         getSession().handSelectionVisible ||
@@ -441,8 +389,6 @@ export function createShooting({
       controls.updateSelection(viewCamera);
       if (inVR) {
         updateVRPose(delta);
-      } else if (desktop()) {
-        updateDesktopPose();
       } else {
         controls.hideSimulation();
         panels.hide();

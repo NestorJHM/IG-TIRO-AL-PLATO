@@ -217,8 +217,8 @@ try {
   assert.equal(hud.parent, camera);
   assert.equal(hud.visible, false);
   assert.equal(gun.visible, false, "No hay arma visible fuera de VR");
-  listeners.get("pointerdown")({ button: 0, clientX: 640, clientY: 360 });
-  assert.equal(shots, 0, "El ratón no dispara sin entrar en un modo de juego");
+  assert.equal(listeners.has("pointerdown"), false, "No se registra disparo con ratón");
+  assert.equal(listeners.has("pointermove"), false, "No se registra puntería con ratón");
   keyboard.get("keydown")({
     code: "KeyS",
     target: { tagName: "BODY" },

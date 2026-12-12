@@ -2,7 +2,7 @@ import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
 import { CONTROLS, HUD, SHOTGUN, VR_HELP } from "./config.js";
 import { getVRInstruction } from "./messages.js";
 import { getViewBounds } from "./view-layout.js";
-import { drawRetroText, wrapText } from "./retro-text.js";
+import { RETRO_FONT, drawRetroText, wrapText } from "./retro-text.js";
 
 function createPanel(camera, name, options) {
   const canvas = document.createElement("canvas");
@@ -10,6 +10,8 @@ function createPanel(camera, name, options) {
   canvas.height = options.height;
   const context = canvas.getContext("2d");
   const texture = new THREE.CanvasTexture(canvas);
+  texture.minFilter = texture.magFilter = THREE.NearestFilter;
+  texture.generateMipmaps = false;
   const mesh = new THREE.Mesh(
     new THREE.PlaneGeometry(options.worldWidth, options.worldHeight),
     new THREE.MeshBasicMaterial({
@@ -48,6 +50,14 @@ export function createVRPanels(camera) {
     texture: helpTexture,
     mesh: helpPanel,
   } = createPanel(camera, "vr-instructions", VR_HELP);
+  const { context: callContext, mesh: callout } = createPanel(camera, "plate-callout", {
+    width: 512,
+    height: 128,
+    worldWidth: 1.6,
+    worldHeight: 0.4,
+  });
+  callContext.textAlign = "center";
+  drawRetroText(callContext, "¡PLATO!", 256, 96, 64, HUD.scoreColor);
   helpPanel.position.copy(VR_HELP.position);
   helpPanel.renderOrder = VR_HELP.renderOrder;
   let previousHUD = "",
@@ -74,6 +84,13 @@ export function createVRPanels(camera) {
       bounds.bottom + scoreHeight / 2 + (portrait ? height + bounds.height * 0.02 : 0),
       -HUD.distance,
     );
+    const callScale = Math.min((bounds.width * 0.55) / 1.6, (bounds.height * 0.2) / 0.4);
+    callout.scale.setScalar(callScale);
+    callout.position.set(
+      (bounds.left + bounds.right) / 2,
+      (bounds.bottom + bounds.top) / 2,
+      -HUD.distance,
+    );
     const helpBounds = getViewBounds(viewCamera, -VR_HELP.position.z);
     const helpScale = Math.min(
       (helpBounds.width * 0.76) / VR_HELP.worldWidth,
@@ -86,34 +103,32 @@ export function createVRPanels(camera) {
   function updateHelp(status, session, keyboardEnabled) {
     const controls = keyboardEnabled
       ? [
-          "VR con teclado · V: volver a los mandos reales",
-          "1: zurdo · 2: diestro · S / Espacio: empezar",
-          "Flechas: apuntar · Espacio: gatillo de la culata",
-          "G / H: soltar o agarrar culata / guardamanos",
-          "I K / J L / U O: apoyo arriba-abajo / lados / fondo",
-          `B: mantener abierta ${SHOTGUN.reloadSeconds} s; soltar para cerrar`,
-          "R: recarga automática · C: centrar los mandos",
+          "FLECHAS: APUNTAR",
+          "ESPACIO: GATILLO",
+          "G / H: AGARRES",
+          "I K / J L: MOVER EL APOYO",
+          "U / O: ALEJAR / ACERCAR",
+          `B: ABRIR ${SHOTGUN.reloadSeconds} s Y SOLTAR`,
+          "C: CENTRAR LOS MANDOS",
+          "V: VOLVER A MANDOS REALES",
         ]
       : [
-          session.handedness
-            ? `Culata: mano ${session.handedness === "left" ? "izquierda" : "derecha"}. Mantén su agarre.`
-            : "Antes de jugar, elige DIESTRO o ZURDO.",
-          "La otra mano dirige el guardamanos con su agarre.",
-          "Gatillo de la culata: empezar, disparar o avanzar.",
-          "Recarga: baja el guardamanos para abrir.",
-          `Mantén abierta ${SHOTGUN.reloadSeconds} s y vuelve a subirlo para cerrar.`,
-          "V: activar simulación de mandos con teclado",
+          `CULATA: MANO ${session.handedness === "left" ? "IZQUIERDA" : "DERECHA"}`,
+          "OTRA MANO: APOYO",
+          "MANTEN AMBOS AGARRES",
+          "GATILLO: EMPEZAR / DISPARAR",
+          "RECARGA: BAJA EL APOYO",
+          `ESPERA ${SHOTGUN.reloadSeconds} s Y VUELVE A SUBIR`,
+          "V: MANDOS CON TECLADO",
         ];
     const lines = [
-      `${status.roundCount} rondas · ${status.totalTandas} tandas de ${status.roundSize} platos`,
-      `Cada plato acertado: ${status.options.platePoints} punto`,
-      `Dos platos con dos disparos limpios: ${status.options.perfectDoublePoints} puntos en total`,
-      `Ovni: +${status.options.ufoPoints} puntos`,
+      `${status.totalTandas} TANDAS DE ${status.roundSize} PLATOS`,
+      `PLATO: +${status.options.platePoints} · DOBLE PERFECTO: ${status.options.perfectDoublePoints}`,
+      `OVNI: +${status.options.ufoPoints}`,
       ...controls,
-      `${CONTROLS.labels.start}: empezar · ${CONTROLS.labels.reload}: recargar`,
-      "Mover mucho la mira la reduce; acertar la aumenta.",
-      `${CONTROLS.labels.help}: cerrar instrucciones y continuar`,
-    ];
+      `${CONTROLS.labels.start}: EMPEZAR · ${CONTROLS.labels.reload}: RECARGAR`,
+      `${CONTROLS.labels.help}: CERRAR AYUDA`,
+    ].flatMap((line) => wrapText(line, 33));
     const key = lines.join("|");
     if (key === previousHelp) return;
     previousHelp = key;
@@ -122,14 +137,14 @@ export function createVRPanels(camera) {
     helpContext.fillRect(0, 0, VR_HELP.width, VR_HELP.height);
     helpContext.fillStyle = HUD.foreground;
     helpContext.textAlign = "left";
-    helpContext.font = `bold ${VR_HELP.headingSize}px ${HUD.fontFamily}`;
+    helpContext.font = `${VR_HELP.headingSize}px ${RETRO_FONT}`;
     helpContext.fillText(
-      "Instrucciones · partida en pausa",
+      "PAUSA · CONTROLES",
       VR_HELP.padding,
       VR_HELP.headingY,
       VR_HELP.width - VR_HELP.padding * 2,
     );
-    helpContext.font = `${VR_HELP.fontSize}px ${HUD.fontFamily}`;
+    helpContext.font = `${VR_HELP.fontSize}px ${RETRO_FONT}`;
     lines.forEach((line, i) =>
       helpContext.fillText(
         line,
@@ -147,8 +162,6 @@ export function createVRPanels(camera) {
     if (key === previousHUD) return;
     previousHUD = key;
     hudContext.clearRect(0, 0, HUD.width, HUD.height);
-    hudContext.fillStyle = HUD.background;
-    hudContext.fillRect(0, 0, HUD.width, HUD.height);
     hudContext.textAlign = "center";
     drawRetroText(
       hudContext,
@@ -166,8 +179,8 @@ export function createVRPanels(camera) {
       HUD.ammoSize,
       game.ammo ? HUD.ammoColor : HUD.emptyColor,
     );
-    wrapText(line, 30)
-      .slice(0, 2)
+    wrapText(line, 24)
+      .slice(0, 3)
       .forEach((text, index) => {
         drawRetroText(
           hudContext,
@@ -211,11 +224,14 @@ export function createVRPanels(camera) {
   return {
     hide() {
       hud.visible = score.visible = helpPanel.visible = false;
+      callout.visible = false;
     },
     update(game, session, context) {
       hud.visible = score.visible =
         context.inVR && !session.helpVisible && !session.handSelectionVisible;
       helpPanel.visible = context.inVR && Boolean(session.helpVisible);
+      // La cuenta atrás deja leer el aviso antes de crear los platos.
+      callout.visible = hud.visible && game.phase === "countdown";
       if (!context.inVR) return;
       layoutPanels(context.viewCamera);
       updateHUD(game, session, context);

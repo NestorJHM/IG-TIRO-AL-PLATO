@@ -1,14 +1,11 @@
-// Los dos modos comparten partida; la bienvenida y la ayuda la dejan en pausa.
+// La bienvenida y la ayuda dejan la partida en pausa.
 export class VRSessionGate {
   constructor() {
-    this.mode = null;
+    this.active = false;
     this.helpVisible = false;
     this.handedness = null;
     this.choosingHand = false;
     this.pendingStart = false;
-  }
-  get active() {
-    return this.mode !== null;
   }
   get handSelectionVisible() {
     return this.active && this.choosingHand;
@@ -16,13 +13,12 @@ export class VRSessionGate {
   get running() {
     return this.active && !this.helpVisible;
   }
-  enter(mode = "vr") {
-    if (!["vr", "desktop"].includes(mode)) return;
-    this.mode = mode;
+  enter() {
+    this.active = true;
     this.helpVisible = false;
   }
   exit() {
-    this.mode = null;
+    this.active = false;
     this.helpVisible = false;
   }
   setHelp(show) {

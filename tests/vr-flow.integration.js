@@ -32,14 +32,21 @@ class Element {
     for (const fn of this.listeners.get(type) || []) fn(event);
   }
   getContext() {
-    return {
-      clearRect() {},
-      fillRect() {},
-      fillText() {},
+    return (this.context ||= {
+      operations: [],
+      clearRect() {
+        this.operations.push(["clearRect"]);
+      },
+      fillRect() {
+        this.operations.push(["fillRect"]);
+      },
+      fillText(text) {
+        this.operations.push(["fillText", text, this.font]);
+      },
       createRadialGradient() {
         return { addColorStop() {} };
       },
-    };
+    });
   }
   getBoundingClientRect() {
     return { left: 0, top: 0, width: 1280, height: 720 };
@@ -205,6 +212,12 @@ try {
   assert.equal(renderer.domElement.hidden, false);
   assert.equal(game.phase, "ready", "Entrar da tiempo a sujetar los mandos");
   const hud = renderer.scene.getObjectByName("player-status");
+  assert.equal(
+    hud.material.map.image.context.operations.some((op) => op[0] === "fillRect"),
+    false,
+    "Los cartuchos dejan ver el paisaje, sin dibujar un fondo",
+  );
+  assert.equal(hud.material.map.magFilter, THREE.NearestFilter);
   const hudCorner = hud
     .localToWorld(new THREE.Vector3(-HUD.worldWidth / 2, -HUD.worldHeight / 2, 0))
     .project(renderer.camera);
@@ -293,12 +306,37 @@ try {
   assert.equal(el("level-select").disabled, true);
   assert.equal(game.selectLevel("beginner"), false);
   assert.equal(game.ammo, SHOTGUN.capacity);
+  const callout = renderer.scene.getObjectByName("plate-callout");
+  frame(0);
+  assert.equal(callout.visible, true, "El aviso aparece al empezar la ronda");
+  assert.equal(
+    renderer.scene.children.some((object) => object.userData.kind === "plate"),
+    false,
+    "Todavía no hay platos mientras se muestra el aviso",
+  );
+  assert.ok(callout.material.map.image.context.operations.some((op) => op[1] === "¡PLATO!"));
+  for (const name of [
+    "player-status",
+    "player-score",
+    "plate-callout",
+    "hand-choice-left",
+    "hand-choice-right",
+  ]) {
+    const panel = renderer.scene.getObjectByName(name);
+    const texts = panel.material.map.image.context.operations.filter((op) => op[0] === "fillText");
+    assert.ok(texts.length > 0);
+    assert.ok(
+      texts.every((op) => op[2].includes('"Arcade"')),
+      `${name} usa la fuente pixelada`,
+    );
+  }
   frame(0.5);
   const beforeHelp = game.countdown;
   key(CONTROLS.help);
   frame(10);
   assert.equal(game.countdown, beforeHelp, "TAB pausa la simulación dentro del visor");
   assert.equal(renderer.scene.getObjectByName("vr-instructions").visible, true);
+  assert.equal(callout.visible, false, "La ayuda oculta el aviso y pausa la espera");
   key(CONTROLS.help);
   frame(0);
   frame(0.25);
@@ -317,9 +355,13 @@ try {
   assert.equal(game.countdown, pausedCountdown, "Volver no reinicia ni salta tiempo");
   frame(pausedCountdown + 0.01);
   assert.equal(game.phase, "playing");
+  assert.equal(callout.visible, false, "El aviso desaparece cuando salen los platos");
   assert.equal(game.remaining, game.roundSize);
   const proPlate = renderer.scene.children.find((object) => object.userData.kind === "plate");
-  assert.ok(Math.abs(proPlate.scale.x - 0.22) < 1e-8, "El nivel Pro llega al plato que se lanza");
+  assert.ok(
+    Math.abs(proPlate.scale.x - game.level.plateDiameter / 0.5) < 1e-8,
+    "El nivel Pro llega al plato que se lanza",
+  );
   grab();
   hand(1, "selectstart");
   assert.equal(game.ammo, SHOTGUN.capacity - 1);
@@ -364,6 +406,8 @@ try {
     "El gatillo de la culata también empieza la siguiente tanda",
   );
   assert.equal(game.ammo, previousAmmo, "Empezar con el gatillo no consume un disparo");
+  frame(0);
+  assert.equal(callout.visible, true, "El aviso vuelve a aparecer antes de la siguiente tanda");
   frame(10);
   key(CONTROLS.start);
   assert.equal(game.launchedTandas, 3, "S sigue funcionando para empezar tandas");
@@ -383,123 +427,13 @@ try {
   assert.equal(game.launchedTandas, 1);
   assert.equal(game.phase, "countdown");
   assert.equal(renderer.scene.getObjectByName("handedness-menu").visible, false);
-  // Cambiar a escritorio conserva el progreso y no depende de mandos conectados.
-  const desktopCountdown = game.countdown;
   exit();
-  el("desktop-entry").emit("click");
-  frame(0);
-  assert.equal(el("desktop-ui").hidden, false);
-  assert.equal(el("welcome").hidden, true);
-  assert.equal(
-    renderer.scene.getObjectByName("player-shotgun").visible,
-    true,
-    "Escopeta visible sin mandos",
-  );
-  assert.equal(renderer.scene.getObjectByName("stock-hand").visible, true);
-  assert.equal(renderer.scene.getObjectByName("support-hand").visible, true);
-  assert.equal(game.countdown, desktopCountdown, "Cambiar de modo conserva la tanda");
-  key(CONTROLS.help);
-  frame(10);
-  assert.equal(el("desktop-help").hidden, false);
-  assert.equal(game.countdown, desktopCountdown);
-  el("desktop-help-close").emit("click");
-  frame(0);
-  frame(desktopCountdown + 0.01);
-  assert.equal(game.phase, "playing");
-  const desktopPlate = renderer.scene.children.find((object) => object.userData.kind === "plate");
-  const desktopCamera = renderer.camera;
-  const screenPoint = new THREE.Vector2(0.25, 0.12),
-    screenRay = new THREE.Raycaster();
-  screenRay.setFromCamera(screenPoint, desktopCamera);
-  desktopPlate.position.copy(screenRay.ray.at(30, new THREE.Vector3()));
-  desktopPlate.quaternion.setFromUnitVectors(
-    new THREE.Vector3(0, 1, 0),
-    screenRay.ray.direction.clone().negate(),
-  );
-  const desktopHits = game.hits;
-  const pointer = {
-    button: 0,
-    clientX: (screenPoint.x + 1) * 640,
-    clientY: (1 - screenPoint.y) * 360,
-  };
-  renderer.domElement.emit("pointermove", pointer);
-  renderer.domElement.emit("pointerdown", pointer);
-  assert.equal(game.hits, desktopHits + 1, "El clic rompe un plato apuntado con el ratón");
-  assert.equal(game.ammo, SHOTGUN.capacity - 1);
-  const desktopGun = renderer.scene.getObjectByName("player-shotgun");
-  const desktopMuzzle = desktopGun
-    .getObjectByName("shotgun")
-    .children.find((o) => o.isGroup)
-    .children.find((o) => o.type === "Object3D");
-  const aimStart = desktopMuzzle.getWorldPosition(new THREE.Vector3());
-  const aimDir = new THREE.Vector3(0, 0, -1).applyQuaternion(
-    desktopMuzzle.getWorldQuaternion(new THREE.Quaternion()),
-  );
-  assert.ok(
-    new THREE.Ray(aimStart, aimDir).distanceToPoint(desktopPlate.position) < 0.001,
-    "Cañón y ratón apuntan al mismo lugar",
-  );
-  key(CONTROLS.reload);
-  assert.equal(game.reloadRemaining, SHOTGUN.reloadSeconds);
-  frame(0.3);
-  const pausedReload = game.reloadRemaining;
-  key(CONTROLS.closeHelp);
-  frame(100);
-  assert.equal(el("welcome").hidden, false);
-  assert.equal(renderer.domElement.hidden, true);
-  assert.equal(game.reloadRemaining, pausedReload, "El menú pausa la recarga");
-  el("desktop-entry").emit("click");
-  frame(0);
-  frame(pausedReload);
-  assert.equal(game.ammo, SHOTGUN.capacity);
-  assert.equal(game.reloadRemaining, 0);
-  frame(10);
-  assert.equal(game.phase, "between");
-  const next = game.launchedTandas;
-  renderer.domElement.emit("pointerdown", pointer);
-  assert.equal(
-    game.launchedTandas,
-    next + 1,
-    "Clic prepara la siguiente tanda sin gastar cartuchos",
-  );
-  assert.equal(game.ammo, SHOTGUN.capacity);
-  for (let i = game.launchedTandas; i < game.totalTandas; i++) {
-    frame(10);
-    key(CONTROLS.start);
-  }
-  frame(10);
-  assert.equal(game.phase, "finished");
-  key(CONTROLS.start);
-  frame(0);
-  assert.equal(
-    el("desktop-hand-menu").hidden,
-    false,
-    "Otro jugador elige mano también en escritorio",
-  );
-  assert.equal(
-    game.launchedTandas,
-    game.totalTandas,
-    "Elegir mano no lanza un plato anticipadamente",
-  );
-  el("desktop-right").emit("click");
-  frame(0);
-  assert.equal(session.handedness, "right");
-  assert.equal(game.phase, "countdown");
-  assert.equal(el("desktop-hand-menu").hidden, true);
-  assert.equal(renderer.scene.getObjectByName("stock-hand").userData.handedness, "right");
-  el("desktop-menu").emit("click");
-  frame(0);
-  const backToVR = game.countdown;
   enter();
-  assert.equal(game.countdown, backToVR);
-  assert.equal(el("desktop-ui").hidden, true);
   assert.equal(
     renderer.scene.getObjectByName("player-shotgun").visible,
     false,
-    "VR vuelve a requerir agarres reales",
+    "Al volver al visor se requieren los agarres",
   );
-  renderer.grips[1].position.set(0.2, 1.3, -0.25);
-  renderer.grips[0].position.set(0.2, 1.3, -0.65);
   grab();
   assert.equal(renderer.scene.getObjectByName("player-shotgun").visible, true);
   const reticle = renderer.scene.getObjectByName("shotgun-reticle");
@@ -516,7 +450,6 @@ try {
   const k = KEYBOARD_VR.keys;
   key(k.toggle);
   frame(0.016);
-  assert.equal(el("keyboard-vr").checked, true);
   assert.equal(renderer.scene.getObjectByName("player-shotgun").visible, true);
   while (game.phase === "countdown") frame(0.02);
   assert.equal(game.phase, "playing");
@@ -541,7 +474,9 @@ try {
   for (let i = 0; i < 20; i++) frame(0.02);
   release(k.right);
   assert.ok(simGun.quaternion.angleTo(neutral) > 0.15, "Las flechas orientan los dos mandos");
-  const supportGrip = renderer.scene.getObjectByName("keyboard-left-grip"),
+  const supportGrip = renderer.scene.getObjectByName(
+      `keyboard-${session.handedness === "left" ? "right" : "left"}-grip`,
+    ),
     supportBefore = supportGrip.position.clone();
   key(k.supportRight);
   for (let i = 0; i < 5; i++) frame(0.02);
@@ -596,11 +531,10 @@ try {
   grab();
   assert.equal(simGun.visible, true, "Los mandos reales recuperan el control");
   exit();
-  el("keyboard-vr").checked = true;
-  el("keyboard-vr").emit("change");
   enter();
+  key(k.toggle);
   frame(0.02);
-  assert.equal(simGun.visible, true, "La casilla permite entrar con agarres simulados sujetos");
+  assert.equal(simGun.visible, true, "V permite entrar con agarres simulados sujetos");
   frame(10);
   while (game.phase !== "finished") {
     key(CONTROLS.start);
@@ -616,7 +550,11 @@ try {
   assert.equal(renderer.scene.getObjectByName("stock-hand").userData.handedness, "left");
   exit();
   key(k.toggle);
-  assert.equal(el("keyboard-vr").checked, true, "V se ignora en la bienvenida");
+  assert.equal(
+    renderer.scene.getObjectByName("keyboard-vr-controllers").visible,
+    false,
+    "Fuera de VR no se muestran los mandos simulados",
+  );
 
   window.CustomWebXRPolyfill = true;
   renderer.xr.viewerPose = {
@@ -714,7 +652,7 @@ try {
   );
   exit();
   console.log(
-    "OK: escritorio y VR; apoyo ligado a la mirada; horizonte estable y límites del emulador; seguimiento nativo intacto; recarga; pausa y selección de lado.",
+    "OK: VR; apoyo ligado a la mirada; horizonte estable y límites del emulador; seguimiento nativo intacto; recarga; pausa y selección de lado.",
   );
 } finally {
   for (const name of files) {

@@ -66,25 +66,3 @@ test("se conserva la mano al pausar y se elige de nuevo para otro jugador", () =
   session.requestStart(true);
   assert.equal(session.handedness, "left", "No vuelve a borrar una elección pendiente");
 });
-
-test("escritorio y VR comparten la partida y la ayuda pausa ambos modos", () => {
-  const session = new VRSessionGate();
-  session.enter("desktop");
-  assert.equal(session.mode, "desktop");
-  assert.equal(session.running, true);
-  session.requestStart();
-  session.chooseHand("left");
-  session.completeStart();
-  session.setHelp(true);
-  assert.equal(session.running, false);
-  session.exit();
-  assert.equal(session.mode, null);
-  assert.equal(session.running, false);
-  session.enter("vr");
-  assert.equal(session.mode, "vr");
-  assert.equal(session.running, true);
-  assert.equal(session.handedness, "left");
-  session.exit();
-  session.enter("invalid");
-  assert.equal(session.active, false);
-});

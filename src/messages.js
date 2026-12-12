@@ -1,39 +1,3 @@
-import { ARCADE, CONTROLS } from "./config.js";
-
-export function getTandaMessage(game) {
-  switch (game.phase) {
-    case "countdown":
-      return `Lanzamiento en ${Math.ceil(game.countdown)}…`;
-    case "playing":
-      return `Platos pendientes: ${game.remaining}.`;
-    case "between":
-      return `Tanda terminada. Recarga y pulsa ${CONTROLS.labels.start} para continuar.`;
-    case "finished":
-      return `Final: ${game.score} puntos · ${game.hits}/${game.totalPlates} platos · ${game.perfectDoubles} dobles perfectos · ${game.ufoHits} ovnis.`;
-    default:
-      return `Pulsa ${CONTROLS.labels.start} para empezar.`;
-  }
-}
-
-export function getHandMessage(session, keyboardEnabled) {
-  if (session.mode === "desktop") return "Ratón: apuntar · clic: disparar · R: recargar.";
-  if (keyboardEnabled) {
-    return "Mandos con teclado: flechas para apuntar, Espacio para disparar. TAB muestra las teclas.";
-  }
-  const side = session.handedness === "left" ? "zurdo" : "diestro";
-  return `Elegido ${side}. Sujeta la culata y el guardamanos para calibrar la puntería.`;
-}
-
-export function getShotMessage(game, count, { plates, ufos }) {
-  if (game.lastPerfect && plates > 0) {
-    return `¡Doble perfecto! ${ARCADE.perfectDoublePoints} puntos en la tanda.`;
-  }
-  if (!count) return "Fallo. La mira conserva su tamaño hasta la siguiente tanda.";
-  const points = plates * ARCADE.platePoints + ufos * ARCADE.ufoPoints;
-  if (ufos) return `¡Ovni alcanzado! +${points} puntos.`;
-  return `¡Acierto! +${points} ${points === 1 ? "punto" : "puntos"}.`;
-}
-
 function getGripInstruction(session, pair, keyboardEnabled) {
   if (keyboardEnabled) return "G: AGARRAR CULATA · H: AGARRAR GUARDAMANOS";
   if (!pair.stock?.held) {

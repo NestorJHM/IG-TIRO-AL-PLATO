@@ -1,3 +1,9 @@
+@font-face {
+  font-family: "Arcade";
+  src: url("assets/fonts/press-start-2p.ttf") format("truetype");
+  font-weight: 400;
+  font-display: block;
+}
 :root {
   color-scheme: dark;
   --page: #153238;
@@ -6,8 +12,7 @@
   --text: #f0f3f2;
   --muted: #c1cfcd;
   --accent: #e8ba65;
-  --retro-yellow: #ffe45e;
-  --retro-font: "Courier New", monospace;
+  --retro-font: "Arcade", monospace;
 }
 * {
   box-sizing: border-box;
@@ -15,16 +20,12 @@
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: system-ui, sans-serif;
+  font-family: var(--retro-font);
   color: var(--text);
   background: var(--page);
 }
-body.in-vr,
-body.in-desktop {
+body.in-vr {
   overflow: hidden;
-}
-body.in-desktop > canvas {
-  cursor: none;
 }
 [hidden] {
   display: none !important;
@@ -40,7 +41,8 @@ canvas {
 }
 h1 {
   margin: 0 0 32px;
-  font-size: clamp(32px, 5vw, 44px);
+  font-size: clamp(22px, 4vw, 30px);
+  line-height: 1.6;
 }
 h2 {
   margin: 0 0 20px;
@@ -51,7 +53,7 @@ h2 {
   gap: 12px;
 }
 .entry-card > label {
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 600;
 }
 #player-input,
@@ -73,20 +75,6 @@ h2 {
 #level-select:disabled {
   opacity: 0.65;
 }
-.primary-button,
-#vr-entry > * {
-  display: block;
-  width: 100%;
-  padding: 14px 20px;
-  border: 0;
-  border-radius: 6px;
-  color: #23322a;
-  background: var(--accent);
-  font: 700 15px system-ui;
-  cursor: pointer;
-  text-align: center;
-  text-decoration: none;
-}
 #vr-entry > * {
   position: static !important;
   display: block !important;
@@ -95,10 +83,13 @@ h2 {
   padding: 14px 20px !important;
   border: 0 !important;
   border-radius: 6px !important;
-  font: 700 15px system-ui !important;
+  font: 400 12px var(--retro-font) !important;
   color: #23322a !important;
   background: var(--accent) !important;
   opacity: 1 !important;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
 }
 #vr-entry > :disabled {
   opacity: 0.55 !important;
@@ -107,177 +98,6 @@ h2 {
 button:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
-}
-.desktop-toolbar {
-  position: fixed;
-  z-index: 2;
-  top: 12px;
-  left: 12px;
-  display: flex;
-  gap: 8px;
-}
-.desktop-toolbar button {
-  padding: 9px 13px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--page);
-  color: var(--text);
-  font: 600 12px system-ui;
-  cursor: pointer;
-}
-.desktop-readouts {
-  position: fixed;
-  z-index: 1;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  pointer-events: none;
-}
-.desktop-hud {
-  width: 36vw;
-  padding: 14px 18px;
-  border: 2px solid var(--retro-yellow);
-  background: #0a1414d1;
-  text-align: center;
-  pointer-events: none;
-  font-family: var(--retro-font);
-  font-weight: 700;
-  text-shadow: 2px 2px #000;
-}
-.desktop-hud > span {
-  font-size: clamp(18px, 2vw, 28px);
-}
-.desktop-hud p {
-  margin: 4px 0;
-  font-size: clamp(14px, 1.4vw, 20px);
-  line-height: 1.4;
-}
-#desktop-ammo {
-  display: block;
-  margin: 6px 0;
-  color: var(--retro-yellow);
-  font-size: clamp(40px, 5vw, 76px);
-  line-height: 1;
-}
-#desktop-feedback {
-  color: var(--text);
-}
-.desktop-scoreboard {
-  width: 28vw;
-  padding: 14px;
-  display: grid;
-  gap: 6px;
-  background: transparent;
-  text-align: center;
-  pointer-events: none;
-  font: 700 clamp(18px, 2vw, 28px) var(--retro-font);
-  text-shadow: 3px 3px #000;
-}
-#desktop-score {
-  color: var(--retro-yellow);
-  font-size: clamp(40px, 5vw, 76px);
-  line-height: 1;
-}
-#desktop-round {
-  font-size: clamp(13px, 1.25vw, 18px);
-}
-.desktop-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  overflow: auto;
-  padding: 20px;
-  background: #102b30cc;
-}
-.desktop-panel {
-  width: min(580px, 100%);
-  padding: 28px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--page);
-}
-.desktop-panel > p {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
-}
-.eyebrow {
-  color: var(--accent);
-  font-size: 11px;
-  font-weight: 700;
-}
-.desktop-hand-choices {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2vw;
-  width: 60vw;
-  height: 60vh;
-}
-.desktop-hand-choices button {
-  min-width: 0;
-  padding: 16px 8px;
-  border: 3px solid var(--retro-yellow);
-  background: #101d20;
-  color: var(--text);
-  font-family: var(--retro-font);
-  cursor: pointer;
-}
-.desktop-hand-choices button:hover {
-  background: #243c3f;
-}
-.desktop-hand-choices strong {
-  display: block;
-  font-size: clamp(24px, 4vw, 64px);
-  color: var(--retro-yellow);
-}
-.desktop-hand-choices span {
-  display: block;
-  margin-top: 12px;
-  font-size: clamp(14px, 1.8vw, 28px);
-}
-#desktop-hand-menu .desktop-panel {
-  width: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  text-align: center;
-  font-family: var(--retro-font);
-}
-.desktop-panel dl {
-  display: grid;
-  grid-template-columns: 125px 1fr;
-  gap: 12px 18px;
-  font-size: 13px;
-  line-height: 1.5;
-}
-.desktop-panel dt {
-  font-weight: 700;
-  color: var(--accent);
-}
-.desktop-panel dd {
-  margin: 0;
-  color: var(--muted);
-}
-.desktop-panel .primary-button {
-  margin-top: 20px;
-}
-.simulation-option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 20px;
-  font-size: 13px;
-  cursor: pointer;
-}
-.simulation-option input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent);
 }
 .results-card {
   margin-top: 32px;
@@ -294,7 +114,7 @@ td {
   padding: 10px;
   border-bottom: 1px solid var(--line);
   text-align: left;
-  font-size: 13px;
+  font-size: 10px;
 }
 th {
   color: var(--muted);
@@ -302,33 +122,5 @@ th {
 @media (max-width: 480px) {
   .welcome {
     padding-top: 32px;
-  }
-  .desktop-toolbar {
-    top: 6px;
-    left: 6px;
-    gap: 4px;
-  }
-  .desktop-toolbar button {
-    padding: 8px;
-    font-size: 11px;
-  }
-}
-@media (orientation: portrait) {
-  .desktop-readouts {
-    flex-direction: column-reverse;
-    gap: 12px;
-  }
-  .desktop-hand-choices {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr 1fr;
-    gap: 2vh;
-  }
-  .desktop-hud {
-    align-self: flex-start;
-    width: 92vw;
-    padding: 12px;
-  }
-  .desktop-scoreboard {
-    width: 72vw;
   }
 }

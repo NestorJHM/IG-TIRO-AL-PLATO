@@ -1,4 +1,4 @@
-# Tiro al plato · Escritorio y VR
+# Tiro al plato · VR
 
 [Abrir en CodeSandbox](https://codesandbox.io/p/sandbox/github/NestorJHM/IG-TIRO-AL-PLATO/tree/master)
 
@@ -18,15 +18,15 @@ python -m http.server 8017 --bind 127.0.0.1
 
 Abrir http://localhost:8017. Para probar en un visor desde otro dispositivo, servir mediante HTTPS o usar una conexión de desarrollo que proporcione un contexto seguro para WebXR.
 
-La bienvenida permite elegir **Jugar sin VR** o entrar con el visor. En escritorio se muestran inmediatamente la escopeta y las manos y se juega con ratón y teclado. En VR se mantienen los dos mandos y la recarga por gesto. Ambos modos comparten las reglas, los puntos y el progreso; volver al menú pausa la partida para poder cambiar de modo.
+La bienvenida permite introducir el nombre del jugador, elegir nivel y entrar en VR. Se juega con un visor real o emulado y dos mandos. Salir de la sesión VR pausa la partida y vuelve a mostrar la bienvenida.
 
-Pulsa **S**, clic en escritorio o el gatillo en VR para empezar. Antes de la primera tanda aparecen dos paneles grandes: **DIESTRO** y **ZURDO**. En escritorio se eligen con clic; en VR apunta a uno con el mando y pulsa el gatillo. Diestro asigna la culata a la derecha y el guardamanos a la izquierda; zurdo invierte los papeles. En VR la cuenta atrás espera a que ambos agarres estén sujetos.
+Pulsa **S** o el gatillo para empezar. Antes de la primera tanda aparecen dos paneles grandes: **DIESTRO** y **ZURDO**. Apunta a uno con el mando y pulsa el gatillo. Diestro asigna la culata a la derecha y el guardamanos a la izquierda; zurdo invierte los papeles. La cuenta atrás espera a que ambos agarres estén sujetos. Después aparece **¡PLATO!** durante 2,5 segundos, antes de lanzar los platos. El aviso se repite al preparar cada tanda.
 
 Al sujetar la escopeta por primera vez, su postura se calibra desde el hombro para que la proyección del cañón pase por el centro del visor. Los dos cañones quedan delante de la cámara y la culata entra desde el borde inferior del lado elegido. Después se conserva la puntería libre a dos manos. Se muestran manos y antebrazos de estilo sencillo en lugar de modelos de mandos: una mano rodea la empuñadura y la otra el guardamanos, acompañando la apertura de los cañones. Salir de VR vuelve a mostrar la bienvenida y pausa la partida; al volver a entrar se conserva el progreso y la mano elegida. Cada nuevo jugador vuelve a elegir.
 
 ## Partida
 
-Elige el nivel en la bienvenida antes de empezar: **Principiante** usa platos de 66 cm de diámetro, **Intermedio** de 33 cm y **Pro** de 11 cm, la medida de un [plato de competición ISSF](https://www.issf-sports.org/issf/championships). El tamaño visible también determina los impactos. El nivel se mantiene durante toda la partida.
+Elige el nivel antes de empezar: **Principiante** usa platos de **2,4 m** de diámetro, **Intermedio** de **1,6 m** y **Pro** de **1 m**. Son tamaños de juego ampliados para que se puedan ver y alcanzar en la escena. El tamaño visible también determina los impactos. El nivel se mantiene durante toda la partida.
 
 Cada jugador juega **cinco tandas de dos platos**, una por cada ronda de dificultad: diez platos en total. Las velocidades y el abanico de elevaciones progresan por ronda. Hay dos cartuchos; se recarga manualmente antes de preparar otra tanda.
 
@@ -37,25 +37,25 @@ Cada jugador juega **cinco tandas de dos platos**, una por cada ronda de dificul
 
 Los resultados por jugador se conservan en la bienvenida durante la sesión de la página.
 
-Los cuadros de diestro y zurdo ocupan juntos el 60 % del ancho y del alto de la vista, tanto en escritorio como en VR. Los cartuchos aparecen grandes en la esquina inferior izquierda. La puntuación se muestra abajo a la derecha, en amarillo y con fondo transparente; los paneles usan tipografía retro. En pantallas verticales, la puntuación se coloca encima de los cartuchos para evitar que se superpongan.
+Los cuadros de diestro y zurdo ocupan juntos el 60 % del ancho y del alto de la vista. Los cartuchos aparecen grandes en la esquina inferior izquierda, con fondo transparente. La puntuación se muestra abajo a la derecha, en amarillo y también sobre fondo transparente. En vistas verticales se coloca encima de los cartuchos para evitar que se superpongan.
+
+Todos los textos del juego usan **Press Start 2P**, una fuente pixelada incluida en `assets/fonts/` junto a su licencia SIL OFL. Se carga antes de dibujar los paneles para evitar que conserven una fuente de sustitución. Las texturas de los textos se muestran sin suavizado.
 
 ## Controles
 
-- **Ratón**, en escritorio: apuntar. **Clic izquierdo**: disparar o preparar la siguiente tanda.
-- **TAB**, en ambos modos: abre las instrucciones; pausa y reanuda el juego.
-- **S o gatillo de la culata**, en VR: empezar o preparar la siguiente tanda. Durante una tanda, el gatillo dispara. S funciona también en escritorio.
-- **R**, en ambos modos: recargar.
-- **Esc**, en escritorio: cerrar la ayuda o volver al menú. La partida se conserva en pausa.
+- **TAB**: abre las instrucciones; pausa y reanuda el juego.
+- **S o gatillo de la culata**, en VR: empezar o preparar la siguiente tanda. Durante una tanda, el gatillo dispara.
+- **R**: recargar.
 - **VR**: mantener el agarre de la mano elegida para sujetar la culata y el de la otra mano para sujetar el guardamanos.
 - **Recarga por gesto**: bajar el guardamanos manteniendo la orientación de la culata, esperar a que cargue y volver a subirlo para cerrar. Cerrar antes de tiempo cancela la carga.
 
 Los movimientos bruscos reducen la mira y su cono real de dispersión. Los aciertos los aumentan. Tras fallar, el tamaño se congela hasta la siguiente tanda. Los límites, velocidades y ganancias son configurables.
 
-La mira usa un aro amarillo grueso con contorno oscuro, un punto blanco y una cruz central. Se dibuja con contraste sobre el paisaje en escritorio y VR. Su tamaño conserva la relación con la dispersión de los perdigones.
+La mira usa un aro amarillo grueso con contorno oscuro, un punto blanco y una cruz central. Se dibuja con contraste sobre el paisaje en VR. Su tamaño conserva la relación con la dispersión de los perdigones.
 
 ## Mandos VR con teclado
 
-Activa **Mandos VR con teclado** en la ayuda de escritorio, o pulsa **V** dentro de la sesión VR. Se simulan los dos mandos y ambos agarres empiezan sujetos. Hace falta una sesión WebXR con visor real o emulado; esta opción sustituye a los mandos. Desactívala con V para volver a usar los mandos físicos y agárralos de nuevo.
+Pulsa **V** dentro de la sesión VR para activar **Mandos VR con teclado**. Se simulan los dos mandos y ambos agarres empiezan sujetos. Hace falta una sesión WebXR con visor real o emulado; esta opción sustituye a los mandos. Desactívala con V para volver a usar los mandos físicos y agárralos de nuevo.
 
 | Tecla | Acción |
 | --- | --- |
@@ -89,7 +89,6 @@ Los parámetros ajustables están en **src/config.js**:
 | `SHOTGUN` | Cartuchos, recarga, dispersión, perdigones, retroceso y efectos |
 | `AIM` | Encogimiento por movimiento, crecimiento por acierto, límites y congelación tras fallo |
 | `CONTROLS` | Teclas y sus etiquetas |
-| `DESKTOP` | Botón del ratón, hombro de previsualización y distancia de convergencia de la mira |
 | `KEYBOARD_VR` | Teclas, posturas de los mandos simulados, velocidades, límites de movimiento y apertura |
 | `EMULATED_VIEW` | Inclinación máxima de la cámara del visor emulado |
 | `RETICLE` | Colores, grosor del aro, contorno, punto y cruz central |
@@ -111,7 +110,7 @@ npm test
 npm run test:integration
 ```
 
-Las pruebas de integración necesitan Internet y usan Three.js oficial en archivos temporales. Comprueban los modelos, los impactos con mandos, teclado y ratón, los agarres independientes, la recarga B abrir/cargar/cerrar, la elección de lado, las pausas, la vuelta a mandos físicos y el cambio entre escritorio y VR conservando la partida. La comodidad del gesto y el encuadre final de VR deben comprobarse en el visor.
+Las pruebas de integración necesitan Internet y usan Three.js oficial en archivos temporales. Comprueban los modelos, los impactos con mandos y teclado, los agarres independientes, la recarga B abrir/cargar/cerrar, la elección de lado, las pausas, la vuelta a mandos físicos y la pausa al salir de VR. También comprueban los tamaños e impactos de cada nivel, el aviso previo al lanzamiento, la transparencia de cartuchos y la fuente pixelada. La comodidad del gesto y el encuadre final de VR deben comprobarse en el visor.
 
 `tests/pose-preview.html` permite inspeccionar únicamente el modelo desde la cámara, invertir los agarres y abrir la escopeta. Es una herramienta visual de desarrollo independiente del juego.
 
@@ -120,9 +119,9 @@ Las pruebas de integración necesitan Internet y usan Three.js oficial en archiv
 ## Organización del código
 
 - `main.js` arranca la escena y conecta el bucle de animación.
-- `app.js` coordina la partida, las sesiones y los cambios de modo.
-- `game.js` guarda las reglas y la puntuación; `vr-session.js` guarda el modo, la pausa y la mano elegida.
-- `controls.js` recoge ratón, teclado y mandos; `shooting.js` calcula la postura del arma y resuelve los disparos.
+- `app.js` coordina la partida y la sesión VR.
+- `game.js` guarda las reglas y la puntuación; `vr-session.js` guarda la sesión, la pausa y la mano elegida.
+- `controls.js` recoge teclado y mandos; `shooting.js` calcula la postura del arma y resuelve los disparos.
 - `weapon.js` construye la escopeta; `shot-effects.js` dibuja las trazas y los fragmentos.
 - `interface.js` actualiza el HTML; `vr-panels.js` dibuja los paneles del visor; `messages.js` prepara los mensajes.
 - `plates.js` gestiona lanzamientos, trayectorias e impactos de los platos.

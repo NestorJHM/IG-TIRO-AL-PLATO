@@ -1,7 +1,7 @@
-export const RETRO_FONT = '"Courier New", monospace';
+export const RETRO_FONT = '"Arcade", monospace';
 
 export function drawRetroText(context, text, x, y, size, color) {
-  context.font = `bold ${size}px ${RETRO_FONT}`;
+  context.font = `${size}px ${RETRO_FONT}`;
   context.fillStyle = "#10130f";
   context.fillText(text, x + 3, y + 3);
   context.fillStyle = color;

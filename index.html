@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tiro al plato · Escritorio y VR</title>
+    <title>Tiro al plato · VR</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -18,7 +18,6 @@
           <option value="intermediate">Intermedio</option>
           <option value="pro">Pro</option>
         </select>
-        <button id="desktop-entry" class="primary-button">Jugar sin VR</button>
         <div id="vr-entry" aria-label="Acceso a realidad virtual"></div>
       </section>
       <section id="results-section" class="results-card" hidden>
@@ -39,62 +38,6 @@
         </div>
       </section>
     </main>
-    <div id="desktop-ui" hidden>
-      <nav class="desktop-toolbar" aria-label="Controles de escritorio">
-        <button id="desktop-menu">Menú · Esc</button>
-        <button id="desktop-help-toggle">Ayuda · TAB</button>
-      </nav>
-      <div class="desktop-readouts">
-        <section id="desktop-hud" class="desktop-hud" aria-label="Estado de la partida">
-          <span id="desktop-ammo-label">CARTUCHOS</span>
-          <strong id="desktop-ammo"></strong>
-          <p id="desktop-status"></p>
-          <p id="desktop-feedback"></p>
-        </section>
-        <section id="desktop-scoreboard" class="desktop-scoreboard" aria-label="Puntuación">
-          <span>PUNTOS</span>
-          <strong id="desktop-score"></strong>
-          <span id="desktop-round"></span>
-        </section>
-      </div>
-      <div id="desktop-hand-menu" class="desktop-overlay" hidden>
-        <section class="desktop-panel" aria-labelledby="desktop-hand-title">
-          <h2 id="desktop-hand-title">Elige tu lado</h2>
-          <div class="desktop-hand-choices">
-            <button id="desktop-left"><strong>ZURDO</strong><span>Hombro izquierdo</span></button>
-            <button id="desktop-right"><strong>DIESTRO</strong><span>Hombro derecho</span></button>
-          </div>
-        </section>
-      </div>
-      <div id="desktop-help" class="desktop-overlay" hidden>
-        <section class="desktop-panel" aria-labelledby="desktop-help-title">
-          <p class="eyebrow">PARTIDA EN PAUSA</p>
-          <h2 id="desktop-help-title">Controles de escritorio</h2>
-          <dl>
-            <dt>Ratón</dt>
-            <dd>Apuntar con la escopeta</dd>
-            <dt>Clic izquierdo</dt>
-            <dd>Disparar o preparar la siguiente tanda</dd>
-            <dt>S</dt>
-            <dd>Empezar o preparar la siguiente tanda</dd>
-            <dt>R</dt>
-            <dd>Recargar los dos cartuchos</dd>
-            <dt>TAB</dt>
-            <dd>Abrir o cerrar la ayuda</dd>
-            <dt>Esc</dt>
-            <dd>Cerrar esta ayuda o volver al menú</dd>
-          </dl>
-          <p>
-            Un punto por plato; tres en total por doble perfecto con dos disparos sin fallar ni
-            recargar. Ovni: cinco puntos.
-          </p>
-          <label class="simulation-option"
-            ><input id="keyboard-vr" type="checkbox" /> Mandos VR con teclado</label
-          >
-          <button id="desktop-help-close" class="primary-button">Continuar jugando</button>
-        </section>
-      </div>
-    </div>
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>

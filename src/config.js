@@ -61,9 +61,9 @@ export const ARCADE = freeze({
   ],
 });
 export const LEVELS = freeze([
-  { id: "beginner", name: "Principiante", plateDiameter: 0.66 },
-  { id: "intermediate", name: "Intermedio", plateDiameter: 0.33 },
-  { id: "pro", name: "Pro", plateDiameter: 0.11 },
+  { id: "beginner", name: "Principiante", plateDiameter: 2.4 },
+  { id: "intermediate", name: "Intermedio", plateDiameter: 1.6 },
+  { id: "pro", name: "Pro", plateDiameter: 1.0 },
 ]);
 
 export const CONTROLS = freeze({
@@ -72,11 +72,6 @@ export const CONTROLS = freeze({
   reload: "KeyR",
   closeHelp: "Escape",
   labels: { help: "TAB", start: "S", reload: "R" },
-});
-export const DESKTOP = freeze({
-  fireButton: 0,
-  defaultHand: "right",
-  aimDistance: 30,
 });
 export const KEYBOARD_VR = freeze({
   keys: {
@@ -426,12 +421,12 @@ export const VIRTUAL_HANDS = freeze({
 });
 export const HUD = freeze({
   width: 1024,
-  height: 384,
+  height: 448,
   distance: 1.2,
   worldWidth: 1.4,
-  worldHeight: 0.525,
+  worldHeight: 0.6125,
   viewportWidth: 0.36,
-  maxViewportHeight: 0.3,
+  maxViewportHeight: 0.32,
   scoreWidth: 1024,
   scoreHeight: 320,
   scoreWorldWidth: 1,
@@ -444,25 +439,24 @@ export const HUD = freeze({
   ammoColor: "#ffe45e",
   scoreColor: "#ffe45e",
   emptyColor: "#ff7369",
-  fontFamily: '\"Courier New\", monospace',
   headingSize: 64,
   ammoSize: 176,
-  instructionSize: 48,
+  instructionSize: 40,
   headingY: 80,
-  ammoY: 230,
-  instructionY: 306,
-  instructionLineHeight: 58,
+  ammoY: 276,
+  instructionY: 340,
+  instructionLineHeight: 48,
 });
 export const VR_HELP = freeze({
   width: 1024,
-  height: 768,
+  height: 1024,
   position: { x: 0, y: 0, z: -1.7 },
   worldWidth: 1.55,
-  worldHeight: 1.1625,
+  worldHeight: 1.55,
   padding: 48,
   headingY: 68,
-  headingSize: 44,
-  fontSize: 30,
+  headingSize: 40,
+  fontSize: 28,
   lineHeight: 44,
   firstLineY: 132,
   renderOrder: 1001,
@@ -475,8 +469,8 @@ export const HAND_SELECTION = freeze({
   gapFraction: 0.02,
   textureWidth: 1024,
   textureHeight: 1024,
-  labelSize: 156,
-  textSize: 64,
+  labelSize: 112,
+  textSize: 40,
   labelY: 360,
   stockY: 520,
   frontY: 625,

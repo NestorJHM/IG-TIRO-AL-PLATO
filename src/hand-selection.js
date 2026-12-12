@@ -23,7 +23,7 @@ export function createHandSelection(camera) {
     ctx.fillRect(0, 0, C.textureWidth, C.textureHeight);
     ctx.textAlign = "center";
     ctx.fillStyle = C.labelColor;
-    ctx.font = `bold ${C.labelSize}px ${RETRO_FONT}`;
+    ctx.font = `${C.labelSize}px ${RETRO_FONT}`;
     ctx.fillText(choice.label, C.textureWidth / 2, C.labelY, C.textureWidth - C.padding * 2);
     ctx.fillStyle = C.textColor;
     ctx.font = `${C.textSize}px ${RETRO_FONT}`;
@@ -57,6 +57,8 @@ export function createHandSelection(camera) {
         fog: false,
       }),
     );
+    card.material.map.minFilter = card.material.map.magFilter = THREE.NearestFilter;
+    card.material.map.generateMipmaps = false;
     card.name = `hand-choice-${choice.hand}`;
     card.userData.handedness = choice.hand;
     card.renderOrder = C.renderOrder;
