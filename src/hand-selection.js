@@ -1,5 +1,5 @@
 import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
-import { HAND_SELECTION as C } from "./config.mjs";
+import { HAND_SELECTION as C } from "./config.js";
 
 export function createHandSelection(camera) {
   const group=new THREE.Group();group.name="handedness-menu";

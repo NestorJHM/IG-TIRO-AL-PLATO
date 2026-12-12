@@ -1,5 +1,5 @@
 import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
-import { VIRTUAL_HANDS as C } from "./config.mjs";
+import { VIRTUAL_HANDS as C } from "./config.js";
 
 const templates=new Map();
 const skinMaterial=new THREE.MeshPhongMaterial({vertexColors:true,shininess:C.shininess});

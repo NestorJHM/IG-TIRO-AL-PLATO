@@ -1,15 +1,15 @@
 import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
-import { createShotgun } from "./models.mjs";
-import { SHOTGUN } from "./game.mjs";
-import { TwoHandGesture } from "./two-hand.mjs";
-import { AdaptiveAim } from "./aim.mjs";
-import { createHandSelection } from "./hand-selection.mjs";
-import { calibrateAim } from "./aim-alignment.mjs";
-import { GunViewPose } from "./gun-view.mjs";
-import { createVirtualHands } from "./virtual-hands.mjs";
-import { createReticle } from "./reticle.mjs";
-import { KeyboardVRControllers } from "./keyboard-vr.mjs";
-import { CONTROLS, DESKTOP, FLIGHT, GUN_MODEL, GUN_VIEW, HAND_SELECTION, HUD, KEYBOARD_VR, TWO_HAND, VISUAL, VR_HELP } from "./config.mjs";
+import { createShotgun } from "./models.js";
+import { SHOTGUN } from "./game.js";
+import { TwoHandGesture } from "./two-hand.js";
+import { AdaptiveAim } from "./aim.js";
+import { createHandSelection } from "./hand-selection.js";
+import { calibrateAim } from "./aim-alignment.js";
+import { GunViewPose } from "./gun-view.js";
+import { createVirtualHands } from "./virtual-hands.js";
+import { createReticle } from "./reticle.js";
+import { KeyboardVRControllers } from "./keyboard-vr.js";
+import { CONTROLS, DESKTOP, FLIGHT, GUN_MODEL, GUN_VIEW, HAND_SELECTION, HUD, KEYBOARD_VR, TWO_HAND, VISUAL, VR_HELP } from "./config.js";
 
 export function createPelletDirections(forward,scale=1) {
   const center = forward.clone().normalize();

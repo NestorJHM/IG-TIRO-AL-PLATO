@@ -1,6 +1,6 @@
 import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
-import { UFO } from "./config.mjs";
-import { UfoFlight } from "./ufo-flight.mjs";
+import { UFO } from "./config.js";
+import { UfoFlight } from "./ufo-flight.js";
 
 export function createBonus(scene) {
   const flight=new UfoFlight();

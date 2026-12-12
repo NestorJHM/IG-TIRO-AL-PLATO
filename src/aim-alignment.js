@@ -1,5 +1,5 @@
 import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
-import { AIM_ALIGNMENT } from "./config.mjs";
+import { AIM_ALIGNMENT } from "./config.js";
 
 // Calcula una corrección local: la postura inicial apunta al centro del visor,
 // y las rotaciones posteriores de ambas manos conservan la puntería libre.

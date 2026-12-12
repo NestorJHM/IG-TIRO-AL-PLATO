@@ -1,5 +1,5 @@
 import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
-import { RETICLE as C } from "./config.mjs";
+import { RETICLE as C } from "./config.js";
 
 export function createReticle(radius) {
   const group=new THREE.Group();group.name="shotgun-reticle";

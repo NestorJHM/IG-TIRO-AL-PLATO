@@ -1,5 +1,5 @@
 import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
-import { KEYBOARD_VR as C } from "./config.mjs";
+import { KEYBOARD_VR as C } from "./config.js";
 
 // Mandos independientes de los nodos que WebXR actualiza en cada fotograma.
 export class KeyboardVRControllers {

@@ -1,5 +1,5 @@
-import { ARCADE, SHOTGUN } from "./config.mjs";
-export { SHOTGUN } from "./config.mjs";
+import { ARCADE, SHOTGUN } from "./config.js";
+export { SHOTGUN } from "./config.js";
 
 export class ClayGame {
   constructor(options=ARCADE,weapon=SHOTGUN) {

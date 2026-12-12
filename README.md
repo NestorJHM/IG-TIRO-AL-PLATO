@@ -6,6 +6,8 @@ El enlace importa la rama `master` como sandbox web para editar y probar el jueg
 
 Práctica con Three.js 0.126 y WebXR. Se necesita conexión para cargar Three.js.
 
+El código usa archivos `.js` con `import` y `export`. El HTML los carga con `type="module"` y `package.json` declara `"type": "module"` para ejecutar las pruebas en Node.js. No hace falta instalar dependencias.
+
 Desde esta carpeta:
 
 ```powershell
@@ -68,7 +70,7 @@ B mueve el mando delantero respecto a la culata: usa el mismo detector de apertu
 
 ## Configuración
 
-Los parámetros ajustables están en **src/config.mjs**:
+Los parámetros ajustables están en **src/config.js**:
 
 | Constante | Parámetros |
 | --- | --- |
@@ -93,9 +95,8 @@ El número de rondas se deriva del array `ARCADE.rounds`. Cada entrada tiene `ta
 ## Comprobaciones
 
 ```powershell
-node --test tests/game.test.mjs tests/arcade.test.mjs tests/two-hand.test.mjs tests/vr-session.test.mjs
-node tests/two-hand.integration.mjs
-node tests/vr-flow.integration.mjs
+npm test
+npm run test:integration
 ```
 
 Las pruebas de integración necesitan Internet y usan Three.js oficial en archivos temporales. Comprueban los modelos, los impactos con mandos, teclado y ratón, los agarres independientes, la recarga B abrir/cargar/cerrar, la elección de lado, las pausas, la vuelta a mandos físicos y el cambio entre escritorio y VR conservando la partida. La comodidad del gesto y el encuadre final de VR deben comprobarse en el visor.

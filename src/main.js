@@ -1,14 +1,14 @@
 import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
 import { VRButton } from "https://unpkg.com/three@0.126.0/examples/jsm/webxr/VRButton.js";
 import { ARCADE, CONTROLS, FLIGHT, KEYBOARD_VR, LAKE, LAUNCHER_POSITION, MACHINE, PLAYER,
-  PLAYER_POSITION, SHOTGUN, SUN_POSITION, VISUAL } from "./config.mjs";
-import { sampleLaunch, getFlightDuration, getFlightPosition } from "./trajectory.mjs";
-import { createEnvironment } from "./environment.mjs";
-import { createShooting } from "./shooting.mjs";
-import { createPlate } from "./models.mjs";
-import { createBonus } from "./bonus.mjs";
-import { ClayGame } from "./game.mjs";
-import { VRSessionGate } from "./vr-session.mjs";
+  PLAYER_POSITION, SHOTGUN, SUN_POSITION, VISUAL } from "./config.js";
+import { sampleLaunch, getFlightDuration, getFlightPosition } from "./trajectory.js";
+import { createEnvironment } from "./environment.js";
+import { createShooting } from "./shooting.js";
+import { createPlate } from "./models.js";
+import { createBonus } from "./bonus.js";
+import { ClayGame } from "./game.js";
+import { VRSessionGate } from "./vr-session.js";
 
 const game=new ClayGame();
 const session=new VRSessionGate();

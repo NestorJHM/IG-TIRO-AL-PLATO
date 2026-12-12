@@ -1,0 +1,9 @@
+{
+  "name": "tiro-al-plato",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/game.test.js tests/arcade.test.js tests/two-hand.test.js tests/vr-session.test.js",
+    "test:integration": "node tests/two-hand.integration.js && node tests/vr-flow.integration.js"
+  }
+}

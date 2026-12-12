@@ -1,5 +1,5 @@
 import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
-import { GUN_VIEW } from "./config.mjs";
+import { GUN_VIEW } from "./config.js";
 
 // Reubica la pose inicial en el hombro y conserva el movimiento del mando.
 // Los límites evitan que la culata entre en la cámara y oculte los cañones.

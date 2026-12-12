@@ -1,4 +1,4 @@
-import { UFO } from "./config.mjs";
+import { UFO } from "./config.js";
 export class UfoFlight {
   constructor(options=UFO,random=Math.random) { this.options=options; this.random=random; this.reset(); }
   range(min,max) { return min+(max-min)*this.random(); }

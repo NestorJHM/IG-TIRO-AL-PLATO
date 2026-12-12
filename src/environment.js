@@ -1,6 +1,6 @@
 import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
-import { LAKE, SUN_POSITION, isInsideLake } from "./world.mjs";
-import { DOCK, FLIGHT, SCENERY as C } from "./config.mjs";
+import { LAKE, SUN_POSITION, isInsideLake } from "./world.js";
+import { DOCK, FLIGHT, SCENERY as C } from "./config.js";
 
 // Geometría sencilla y materiales compartidos: el paisaje también funciona en VR.
 export function createEnvironment(scene) {

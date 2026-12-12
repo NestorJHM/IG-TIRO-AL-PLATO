@@ -1,5 +1,5 @@
-import { TWO_HAND } from "./config.mjs";
-export { TWO_HAND } from "./config.mjs";
+import { TWO_HAND } from "./config.js";
+export { TWO_HAND } from "./config.js";
 
 // Compara la mano delantera con los ejes de la culata, no con el suelo.
 // Así, mover o inclinar las dos manos juntas sirve para apuntar, no para recargar.

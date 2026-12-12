@@ -1,4 +1,4 @@
-import { AIM } from "./config.mjs";
+import { AIM } from "./config.js";
 
 export class AdaptiveAim {
   constructor(options=AIM) { this.options=options; this.beginTanda(); }

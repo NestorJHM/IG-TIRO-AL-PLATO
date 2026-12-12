@@ -1,5 +1,5 @@
 import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
-import { CLAY_MODEL as CLAY, GUN_MODEL as GUN } from "./config.mjs";
+import { CLAY_MODEL as CLAY, GUN_MODEL as GUN } from "./config.js";
 
 let plateTemplate;
 export function createPlate() {

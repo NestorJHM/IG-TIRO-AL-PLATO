@@ -1,5 +1,5 @@
 // Unidades: metros, segundos y radianes en las funciones de cálculo.
-import { ARCADE, FLIGHT } from "./config.mjs";
+import { ARCADE, FLIGHT } from "./config.js";
 
 export function sampleLaunch(settings = ARCADE.rounds[0], random = Math.random) {
   const degrees = settings.minAngleDegrees + random() *
