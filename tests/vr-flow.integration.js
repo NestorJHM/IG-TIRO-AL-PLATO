@@ -192,11 +192,11 @@ try {
   assert.equal(game.phase, "ready", "Entrar da tiempo a sujetar los mandos");
   const hud = renderer.scene.getObjectByName("player-status");
   const hudCorner = hud
-    .localToWorld(new THREE.Vector3(HUD.worldWidth / 2, HUD.worldHeight / 2, 0))
+    .localToWorld(new THREE.Vector3(-HUD.worldWidth / 2, -HUD.worldHeight / 2, 0))
     .project(renderer.camera);
   assert.ok(
-    Math.abs(hudCorner.x - 1) < 1e-8 && Math.abs(hudCorner.y - 1) < 1e-8,
-    "El cuadro de cartuchos toca el borde superior derecho",
+    Math.abs(hudCorner.x + 1) < 1e-8 && Math.abs(hudCorner.y + 1) < 1e-8,
+    "El cuadro de cartuchos toca el borde inferior izquierdo",
   );
   for (const [i, handedness] of [
     [0, "left"],

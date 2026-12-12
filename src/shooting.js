@@ -73,6 +73,7 @@ export function createShooting({
   let rig = { valid: false, canFire: false, opening: 0 };
   const stockPosition = new THREE.Vector3();
   const frontPosition = new THREE.Vector3();
+  const gestureFrontPosition = new THREE.Vector3();
   const stockForward = new THREE.Vector3();
   const stockUp = new THREE.Vector3();
   const stockRotation = new THREE.Quaternion();
@@ -239,10 +240,13 @@ export function createShooting({
       front.grip.updateWorldMatrix(true, false);
       front.grip.getWorldPosition(frontPosition);
     } else frontPosition.copy(stockPosition);
+    gestureFrontPosition.copy(frontPosition);
+    // Recolocar el apoyo al apuntar no debe abrir la escopeta.
+    if (front?.aimOffset) gestureFrontPosition.sub(front.aimOffset);
     rig = gesture.update(
       {
         stock: stockPosition,
-        front: frontPosition,
+        front: gestureFrontPosition,
         forward: stockForward,
         up: stockUp,
         held: Boolean(stock.held && front?.held),

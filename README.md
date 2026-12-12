@@ -57,7 +57,7 @@ Activa **Mandos VR con teclado** en la ayuda de escritorio, o pulsa **V** dentro
 | --- | --- |
 | S / Espacio | Empezar o preparar otra tanda; Espacio dispara durante la tanda |
 | 1 / 2 | Elegir zurdo / diestro cuando aparecen los recuadros |
-| Flechas | Orientar los dos mandos para apuntar |
+| Flechas | Apuntar y acompañar el movimiento con el guardamanos |
 | G / H | Soltar o agarrar culata / guardamanos, de forma independiente |
 | I / K | Subir / bajar la mano de apoyo |
 | J / L | Mover el apoyo a izquierda / derecha |
@@ -69,6 +69,8 @@ Activa **Mandos VR con teclado** en la ayuda de escritorio, o pulsa **V** dentro
 | V | Alternar teclado y mandos reales |
 
 B mueve el mando delantero respecto a la culata: usa el mismo detector de apertura, tiempo de carga y cierre que el gesto físico. Cerrar pronto cancela la carga. Las teclas no mueven mandos fuera de VR, y la ayuda y la pérdida de foco limpian las teclas mantenidas para evitar movimientos continuos involuntarios.
+
+Al apuntar con las flechas, el apoyo también se desplaza en la misma dirección. I/K/J/L y U/O permiten ajustar su posición por separado. Ese acompañamiento automático no activa la recarga; su amplitud se ajusta en `KEYBOARD_VR.aimSupport`.
 
 ## Configuración
 
@@ -90,7 +92,7 @@ Los parámetros ajustables están en **src/config.js**:
 | `FLIGHT`, `MACHINE`, `LAKE` | Física, máquina y superficie de caída |
 | `CLAY_MODEL`, `GUN_MODEL` | Perfiles, relieves, dimensiones y materiales de los modelos |
 | `GUN_VIEW`, `VIRTUAL_HANDS` | Posición desde el hombro, separación de la cámara, agarres, dedos, antebrazos y colores |
-| `HUD`, `VR_HELP`, `VISUAL`, `SCENERY` | Panel superior derecho, ayuda inmersiva, iluminación, sol, agua, vegetación y paisaje |
+| `HUD`, `VR_HELP`, `VISUAL`, `SCENERY` | Panel inferior izquierdo, ayuda inmersiva, iluminación, sol, agua, vegetación y paisaje |
 
 El número de rondas se deriva del array `ARCADE.rounds`. Cada entrada tiene `tandas: 1`; cambiarlo a `5` en las cinco entradas produciría 25 tandas de dos platos, sin cambiar la lógica del juego.
 

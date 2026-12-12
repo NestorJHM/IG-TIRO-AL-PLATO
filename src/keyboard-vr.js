@@ -19,6 +19,7 @@ export class KeyboardVRControllers {
         grip,
         controller,
         held: true,
+        aimOffset: new THREE.Vector3(),
         inputSource: {
           handedness,
           targetRayMode: "tracked-pointer",
@@ -123,15 +124,29 @@ export class KeyboardVRControllers {
     stock.grip.position.fromArray(C.stock);
     stock.grip.position.x *= handedness === "left" ? -1 : 1;
     stock.grip.quaternion.setFromEuler(new THREE.Euler(this.pitch, this.yaw, 0, "YXZ"));
-    front.grip.position.copy(this.support);
-    front.grip.position.y -= this.drop;
+    const supportX = THREE.MathUtils.clamp(
+      this.support.x - this.yaw * C.aimSupport.x,
+      -C.supportLimits.x,
+      C.supportLimits.x,
+    );
+    const supportY = THREE.MathUtils.clamp(
+      this.support.y + this.pitch * C.aimSupport.y,
+      -C.supportLimits.y,
+      C.supportLimits.y,
+    );
+    front.grip.position.set(supportX, supportY - this.drop, this.support.z);
     front.grip.position.applyQuaternion(stock.grip.quaternion).add(stock.grip.position);
     front.grip.quaternion.copy(stock.grip.quaternion);
     for (const hand of this.hands) {
+      hand.aimOffset.set(0, 0, 0);
       hand.grip.visible = true;
       hand.controller.position.copy(hand.grip.position);
       hand.controller.quaternion.copy(hand.grip.quaternion);
     }
+    front.aimOffset
+      .set(supportX - this.support.x, supportY - this.support.y, 0)
+      .applyQuaternion(stock.grip.quaternion)
+      .applyQuaternion(this.root.quaternion);
     this.root.updateWorldMatrix(true, true);
   }
 }

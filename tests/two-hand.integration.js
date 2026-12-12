@@ -30,7 +30,7 @@ try {
   const { createPlate } = await load("models.js");
   const { createShooting } = await load("shooting.js");
   const { createBonus } = await load("bonus.js");
-  const { AIM_ALIGNMENT, ARCADE, GUN_MODEL, GUN_VIEW, PLAYER, PLAYER_POSITION, UFO } =
+  const { AIM_ALIGNMENT, ARCADE, GUN_MODEL, GUN_VIEW, KEYBOARD_VR, PLAYER, PLAYER_POSITION, UFO } =
     await load("config.js");
   const { GunViewPose } = await load("gun-view.js");
   const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, `${a} != ${b}`);
@@ -227,8 +227,8 @@ try {
   );
   assert.equal(hud.visible, true);
   assert.ok(
-    hud.position.x > 0 && hud.position.y > 0 && hud.position.z < -1,
-    "HUD superior derecho",
+    hud.position.x < 0 && hud.position.y < 0 && hud.position.z < -1,
+    "HUD inferior izquierdo",
   );
   for (const choice of ["left", "right"]) {
     session.handSelectionVisible = true;
@@ -505,8 +505,80 @@ try {
   tick(0.31);
   event(0, "selectstart");
   assert.equal(game.score, previousScore + ARCADE.ufoPoints, "Sin bonificación duplicada");
+
+  const press = (code) =>
+    keyboard.get("keydown")({
+      code,
+      target: { tagName: "BODY" },
+      preventDefault() {},
+    });
+  const release = (code) => keyboard.get("keyup")({ code });
+  const aimFrames = (count) => {
+    for (let i = 0; i < count; i++) shooting.update(0.05);
+  };
+  const keys = KEYBOARD_VR.keys;
+  shooting.setKeyboardSimulation(true);
+  for (const side of ["right", "left"]) {
+    game.reset();
+    game.advance();
+    game.tick(ARCADE.countdownSeconds);
+    session.handedness = side;
+    shooting.resetPose();
+    shooting.update(0);
+    const stock = scene.getObjectByName(`keyboard-${side}-grip`);
+    const front = scene.getObjectByName(`keyboard-${side === "right" ? "left" : "right"}-grip`);
+    const supportPosition = () => stock.worldToLocal(front.getWorldPosition(new THREE.Vector3()));
+    const neutralSupport = supportPosition();
+
+    press(keys.right);
+    aimFrames(25);
+    release(keys.right);
+    assert.ok(
+      supportPosition().x > neutralSupport.x + 0.08,
+      "Apuntar a la derecha desplaza también el apoyo",
+    );
+    press(keys.up);
+    aimFrames(25);
+    release(keys.up);
+    assert.ok(
+      supportPosition().y > neutralSupport.y + 0.07,
+      "Apuntar arriba eleva también el apoyo",
+    );
+
+    const automaticSupport = supportPosition();
+    press(keys.supportRight);
+    press(keys.supportUp);
+    aimFrames(2);
+    release(keys.supportRight);
+    release(keys.supportUp);
+    assert.ok(
+      supportPosition().x > automaticSupport.x + 0.01,
+      "L se suma al acompañamiento automático",
+    );
+    assert.ok(
+      supportPosition().y > automaticSupport.y + 0.01,
+      "I conserva el ajuste fino del apoyo",
+    );
+
+    press(keys.down);
+    aimFrames(60);
+    release(keys.down);
+    assert.ok(supportPosition().y < neutralSupport.y - 0.06, "El apoyo baja al apuntar abajo");
+    assert.equal(game.breakOpen, false, "Apuntar no abre la escopeta");
+    assert.equal(
+      shooting.isReady(),
+      true,
+      "El acompañamiento permite disparar también al apuntar abajo",
+    );
+    press(keys.trigger);
+    assert.equal(game.ammo, 1, "El disparo sigue disponible con el apoyo desplazado");
+    press(keys.open);
+    aimFrames(20);
+    release(keys.open);
+    assert.equal(game.breakOpen, true, "B sigue abriendo la escopeta después de apuntar");
+  }
   console.log(
-    "OK: calibración del cañón al centro del visor; dos paneles seleccionables por rayos; roles diestro/zurdo; gatillo de culata; puntería libre; recarga; controles solo VR; ovni +5 sin duplicados.",
+    "OK: calibración del cañón al centro del visor; roles diestro/zurdo; puntería libre; apoyo automático y manual; recarga; HUD inferior izquierdo; ovni +5 sin duplicados.",
   );
 } finally {
   for (const file of [...files, "package.json"]) {

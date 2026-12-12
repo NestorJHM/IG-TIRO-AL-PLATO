@@ -110,6 +110,7 @@ export const KEYBOARD_VR = freeze({
   maxYaw: 1.15,
   maxPitch: 0.95,
   supportSpeed: 0.22,
+  aimSupport: { x: 0.12, y: 0.1 },
   supportLimits: { x: 0.2, y: 0.22, minZ: -0.6, maxZ: -0.22 },
   openDrop: 0.3,
   openSpeed: 1.5,

@@ -123,12 +123,12 @@ button:focus-visible {
 .desktop-hud {
   position: fixed;
   z-index: 1;
-  top: 0;
-  right: 0;
+  bottom: 0;
+  left: 0;
   width: min(320px, 48vw);
   padding: 10px 14px;
   border: 1px solid var(--line);
-  border-radius: 0 0 0 6px;
+  border-radius: 0 6px 0 0;
   background: var(--page);
   text-align: center;
   pointer-events: none;

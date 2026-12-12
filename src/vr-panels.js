@@ -45,19 +45,19 @@ export function createVRPanels(camera) {
   function anchorHUD(viewCamera) {
     const views = viewCamera.cameras?.length ? viewCamera.cameras : [viewCamera];
     // Usa el área común de ambos ojos para mantener el panel dentro del visor.
-    const right = Math.min(
+    const left = Math.max(
       ...views.map((view) => {
         const projection = view.projectionMatrix.elements;
-        return (HUD.distance * (1 + projection[8])) / projection[0];
+        return (HUD.distance * (-1 + projection[8])) / projection[0];
       }),
     );
-    const top = Math.min(
+    const bottom = Math.max(
       ...views.map((view) => {
         const projection = view.projectionMatrix.elements;
-        return (HUD.distance * (1 + projection[9])) / projection[5];
+        return (HUD.distance * (-1 + projection[9])) / projection[5];
       }),
     );
-    hud.position.set(right - HUD.worldWidth / 2, top - HUD.worldHeight / 2, -HUD.distance);
+    hud.position.set(left + HUD.worldWidth / 2, bottom + HUD.worldHeight / 2, -HUD.distance);
   }
   function updateHelp(status, session, keyboardEnabled) {
     const controls = keyboardEnabled
