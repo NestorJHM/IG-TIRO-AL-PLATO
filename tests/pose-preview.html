@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prueba visual de pose y manos</title>
+    <style>
+      body {
+        margin: 0;
+        font: 14px system-ui;
+      }
+      canvas {
+        display: block;
+      }
+      nav {
+        position: fixed;
+        top: 14px;
+        left: 14px;
+        background: #173631ee;
+        color: white;
+        padding: 12px;
+        border-radius: 8px;
+      }
+      button {
+        padding: 7px 12px;
+        margin: 0 3px;
+      }
+      p {
+        margin: 8px 0 0;
+      }
+      .cross {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        width: 7px;
+        height: 7px;
+        border: 1px solid white;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      Prueba visual del modelo <button id="right">Diestro</button><button id="left">Zurdo</button
+      ><button id="reload">Abrir / cerrar</button>
+      <p id="status"></p>
+    </nav>
+    <div class="cross"></div>
+    <script type="module">
+      import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
+      import { createShotgun } from "../src/models.js";
+      import { createVirtualHands } from "../src/virtual-hands.js";
+      import { GunViewPose } from "../src/gun-view.js";
+      import { calibrateAim } from "../src/aim-alignment.js";
+      import { createEnvironment } from "../src/environment.js";
+      import {
+        GUN_MODEL,
+        PLAYER,
+        PLAYER_POSITION,
+        SUN_POSITION,
+        TWO_HAND,
+        VISUAL,
+      } from "../src/config.js";
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(VISUAL.background);
+      scene.fog = new THREE.Fog(VISUAL.fogColor, VISUAL.fogNear, VISUAL.fogFar);
+      const camera = new THREE.PerspectiveCamera(
+        PLAYER.baseFov,
+        innerWidth / innerHeight,
+        PLAYER.near,
+        PLAYER.far,
+      );
+      camera.position.copy(PLAYER_POSITION).add(new THREE.Vector3(0, PLAYER.eyeHeight, 0));
+      scene.add(camera);
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, VISUAL.pixelRatioLimit));
+      document.body.appendChild(renderer.domElement);
+      scene.add(
+        new THREE.HemisphereLight(VISUAL.skyLight, VISUAL.groundLight, VISUAL.ambientIntensity),
+      );
+      const sun = new THREE.DirectionalLight(VISUAL.sunlight, VISUAL.sunIntensity);
+      sun.position.copy(SUN_POSITION);
+      scene.add(sun);
+      const environment = createEnvironment(scene);
+      const weapon = createShotgun();
+      const root = new THREE.Group();
+      root.add(weapon.model);
+      scene.add(root);
+      const view = new GunViewPose();
+      let hands;
+      let opened = false;
+      function pose(side) {
+        if (hands) {
+          weapon.model.remove(hands.stock);
+          weapon.hinge.remove(hands.support);
+        }
+        hands = createVirtualHands(side);
+        weapon.model.add(hands.stock);
+        weapon.hinge.add(hands.support);
+        const stock = camera.localToWorld(
+          new THREE.Vector3(side === "left" ? -0.2 : 0.2, -0.3, -0.18),
+        );
+        const q = new THREE.Quaternion();
+        const anchor = view.calibrate(camera, stock, q, side);
+        const stockAnchor = new THREE.Vector3().copy(TWO_HAND.stockAnchor);
+        const muzzle = new THREE.Vector3()
+          .fromArray(GUN_MODEL.hingePosition)
+          .add(new THREE.Vector3().fromArray(GUN_MODEL.muzzlePosition))
+          .sub(stockAnchor);
+        root.quaternion.copy(calibrateAim(camera, anchor, q, muzzle));
+        root.position.copy(anchor).sub(stockAnchor.applyQuaternion(root.quaternion));
+        document.getElementById("status").textContent =
+          side === "left" ? "Culata izquierda · apoyo derecho" : "Culata derecha · apoyo izquierdo";
+      }
+      document.getElementById("right").onclick = () => pose("right");
+      document.getElementById("left").onclick = () => pose("left");
+      document.getElementById("reload").onclick = () => {
+        opened = !opened;
+        weapon.hinge.rotation.x = opened ? -0.7 : 0;
+      };
+      addEventListener("resize", () => {
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth, innerHeight);
+      });
+      pose("right");
+      let previous = 0;
+      renderer.setAnimationLoop((time) => {
+        environment.update(previous ? (time - previous) / 1000 : 0);
+        previous = time;
+        renderer.render(scene, camera);
+      });
+    </script>
+  </body>
+</html>

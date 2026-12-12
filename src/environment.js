@@ -9,29 +9,43 @@ export function createEnvironment(scene) {
     seed = (seed * C.random.multiplier + C.random.increment) >>> 0;
     return seed / C.random.modulus;
   };
-  const material = (color) => new THREE.MeshPhongMaterial({ color, flatShading: true, shininess: 0 });
+  const material = (color) =>
+    new THREE.MeshPhongMaterial({ color, flatShading: true, shininess: 0 });
   const grass = material(C.grass);
   const sand = material(C.sand);
   const wood = C.wood.map(material);
   const rockMaterials = C.rocks.map(material);
 
   // Sol visible a la derecha, en la misma dirección que la luz principal.
-  const sun = new THREE.Mesh(new THREE.SphereGeometry(C.sun.radius, 24, 16),
-    new THREE.MeshBasicMaterial({ color: C.sun.color, fog: false }));
+  const sun = new THREE.Mesh(
+    new THREE.SphereGeometry(C.sun.radius, 24, 16),
+    new THREE.MeshBasicMaterial({ color: C.sun.color, fog: false }),
+  );
   sun.position.copy(SUN_POSITION);
   scene.add(sun);
   const glowCanvas = document.createElement("canvas");
   glowCanvas.width = glowCanvas.height = C.sun.textureSize;
   const glowContext = glowCanvas.getContext("2d");
-  const halfTexture=C.sun.textureSize/2;
-  const glow = glowContext.createRadialGradient(halfTexture,halfTexture,C.sun.glowInner,halfTexture,halfTexture,halfTexture);
-  for(const [offset,color] of C.sun.stops)glow.addColorStop(offset,color);
+  const halfTexture = C.sun.textureSize / 2;
+  const glow = glowContext.createRadialGradient(
+    halfTexture,
+    halfTexture,
+    C.sun.glowInner,
+    halfTexture,
+    halfTexture,
+    halfTexture,
+  );
+  for (const [offset, color] of C.sun.stops) glow.addColorStop(offset, color);
   glowContext.fillStyle = glow;
   glowContext.fillRect(0, 0, C.sun.textureSize, C.sun.textureSize);
-  const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: new THREE.CanvasTexture(glowCanvas), transparent: true,
-    depthWrite: false, fog: false,
-  }));
+  const sunGlow = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: new THREE.CanvasTexture(glowCanvas),
+      transparent: true,
+      depthWrite: false,
+      fog: false,
+    }),
+  );
   sunGlow.position.copy(SUN_POSITION);
   sunGlow.scale.set(C.sun.glowSize, C.sun.glowSize, 1);
   scene.add(sunGlow);
@@ -44,23 +58,34 @@ export function createEnvironment(scene) {
   terrainShape.lineTo(-C.terrainExtent, C.terrainExtent);
   terrainShape.closePath();
   const hole = new THREE.Path();
-  hole.absellipse(LAKE.centerX, -LAKE.centerZ,
-    LAKE.radiusX * C.shore.holeScale, LAKE.radiusZ * C.shore.holeScale, 0, Math.PI * 2, true);
+  hole.absellipse(
+    LAKE.centerX,
+    -LAKE.centerZ,
+    LAKE.radiusX * C.shore.holeScale,
+    LAKE.radiusZ * C.shore.holeScale,
+    0,
+    Math.PI * 2,
+    true,
+  );
   terrainShape.holes.push(hole);
   const terrain = new THREE.Mesh(new THREE.ShapeGeometry(terrainShape, 80), grass);
   terrain.rotation.x = -Math.PI / 2;
   scene.add(terrain);
 
   // Orilla inclinada de arena entre el césped y el nivel del agua.
-  const shorePositions = [], shoreIndices = [];
+  const shorePositions = [],
+    shoreIndices = [];
   const shoreSegments = C.shore.segments;
   for (let i = 0; i <= shoreSegments; i++) {
-    const angle = i / shoreSegments * Math.PI * 2;
-    for (const [radius, y] of [[C.shore.innerScale, LAKE.waterY - C.shore.innerDrop], [C.shore.outerScale, C.shore.outerY]]) {
+    const angle = (i / shoreSegments) * Math.PI * 2;
+    for (const [radius, y] of [
+      [C.shore.innerScale, LAKE.waterY - C.shore.innerDrop],
+      [C.shore.outerScale, C.shore.outerY],
+    ]) {
       shorePositions.push(
         LAKE.centerX + Math.cos(angle) * LAKE.radiusX * radius,
         y,
-        LAKE.centerZ + Math.sin(angle) * LAKE.radiusZ * radius
+        LAKE.centerZ + Math.sin(angle) * LAKE.radiusZ * radius,
       );
     }
     if (i < shoreSegments) {
@@ -75,8 +100,8 @@ export function createEnvironment(scene) {
   sand.side = THREE.DoubleSide;
   scene.add(new THREE.Mesh(shoreGeometry, sand));
 
-  const w=C.water;
-  const glsl=value=>Number(value).toFixed(6);
+  const w = C.water;
+  const glsl = (value) => Number(value).toFixed(6);
   const waterMaterial = new THREE.ShaderMaterial({
     uniforms: {
       time: { value: 0 },
@@ -128,7 +153,7 @@ export function createEnvironment(scene) {
     scene.add(plank);
   }
   const postGeometry = new THREE.BoxGeometry(DOCK.postWidth, DOCK.postHeight, DOCK.postWidth);
-  for (const x of [-DOCK.width/2, DOCK.width/2]) {
+  for (const x of [-DOCK.width / 2, DOCK.width / 2]) {
     for (const z of DOCK.postZ) {
       const post = new THREE.Mesh(postGeometry, wood[0]);
       post.position.set(x, DOCK.postY, z);
@@ -138,9 +163,9 @@ export function createEnvironment(scene) {
 
   // Pinos agrupados en instancias para reducir el número de llamadas de dibujo.
   const trees = [];
-  const t=C.trees;
+  const t = C.trees;
   for (let i = 0; i < t.count; i++) {
-    const angle = i / t.count * Math.PI * 2 + random() * t.jitter;
+    const angle = (i / t.count) * Math.PI * 2 + random() * t.jitter;
     const radius = t.minRadius + random() * t.radiusSpread;
     const x = LAKE.centerX + Math.cos(angle) * LAKE.radiusX * radius;
     const z = LAKE.centerZ + Math.sin(angle) * LAKE.radiusZ * radius;
@@ -150,9 +175,15 @@ export function createEnvironment(scene) {
     trees.push({ x, z, scale: t.minScale + random() * t.scaleSpread });
   }
   const dummy = new THREE.Object3D();
-  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(...t.trunk), material(t.trunkColor), trees.length);
-  const foliage = t.foliage.map((color) =>
-    new THREE.InstancedMesh(new THREE.ConeGeometry(...t.cone), material(color), trees.length));
+  const trunks = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(...t.trunk),
+    material(t.trunkColor),
+    trees.length,
+  );
+  const foliage = t.foliage.map(
+    (color) =>
+      new THREE.InstancedMesh(new THREE.ConeGeometry(...t.cone), material(color), trees.length),
+  );
   trees.forEach((tree, i) => {
     dummy.position.set(tree.x, tree.scale, tree.z);
     dummy.scale.setScalar(tree.scale);
@@ -168,18 +199,19 @@ export function createEnvironment(scene) {
   scene.add(trunks, ...foliage);
 
   const rockGeometry = new THREE.IcosahedronGeometry(1, 0);
-  const stones=C.stones;
+  const stones = C.stones;
   for (let i = 0; i < stones.count; i++) {
-    const angle = i / stones.count * Math.PI * 2;
+    const angle = (i / stones.count) * Math.PI * 2;
     const size = stones.minSize + random() * stones.sizeSpread;
     const rock = new THREE.Mesh(rockGeometry, rockMaterials[i % rockMaterials.length]);
     rock.position.set(
       LAKE.centerX + Math.cos(angle) * LAKE.radiusX * stones.shoreScale,
       stones.y,
-      LAKE.centerZ + Math.sin(angle) * LAKE.radiusZ * stones.shoreScale
+      LAKE.centerZ + Math.sin(angle) * LAKE.radiusZ * stones.shoreScale,
     );
     // Despejamos el primer plano para ver el muelle y la máquina lateral.
-    if (Math.abs(rock.position.x) < stones.frontClearX && rock.position.z > stones.frontClearZ) continue;
+    if (Math.abs(rock.position.x) < stones.frontClearX && rock.position.z > stones.frontClearZ)
+      continue;
     if (rock.position.x > stones.machineClearX && rock.position.z > stones.machineClearZ) continue;
     rock.scale.set(size * stones.widthScale, size * stones.heightScale, size);
     rock.rotation.set(random(), random() * Math.PI, random() * stones.tilt);
@@ -188,16 +220,23 @@ export function createEnvironment(scene) {
 
   // Lomas y montañas facetadas en el fondo del lago.
   const hillGeometry = new THREE.IcosahedronGeometry(1, 1);
-  const h=C.hills;
+  const h = C.hills;
   for (let i = 0; i < h.count; i++) {
-    const hill = new THREE.Mesh(hillGeometry, material(h.colors[i%h.colors.length]));
+    const hill = new THREE.Mesh(hillGeometry, material(h.colors[i % h.colors.length]));
     hill.position.set(h.startX + i * h.stepX, h.y, h.z - random() * h.zSpread);
-    hill.scale.set(h.minWidth + random() * h.widthSpread, h.minHeight + random() * h.heightSpread, h.depth);
+    hill.scale.set(
+      h.minWidth + random() * h.widthSpread,
+      h.minHeight + random() * h.heightSpread,
+      h.depth,
+    );
     scene.add(hill);
   }
-  const m=C.mountains;
+  const m = C.mountains;
   for (let i = 0; i < m.count; i++) {
-    const mountain = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 5), material(m.colors[i%m.colors.length]));
+    const mountain = new THREE.Mesh(
+      new THREE.ConeGeometry(1, 1, 5),
+      material(m.colors[i % m.colors.length]),
+    );
     const height = m.minHeight + random() * m.heightSpread;
     mountain.position.set(m.startX + i * m.stepX, height / 2 + m.baseY, m.z - random() * m.zSpread);
     mountain.scale.set(m.minWidth + random() * m.widthSpread, height, m.depth);
@@ -205,26 +244,30 @@ export function createEnvironment(scene) {
     scene.add(mountain);
   }
 
-  const c=C.clouds;
+  const c = C.clouds;
   const cloudMaterial = new THREE.MeshBasicMaterial({ color: c.color });
   const cloudGeometry = new THREE.IcosahedronGeometry(1, 1);
   for (let i = 0; i < c.count; i++) {
     for (let j = 0; j < c.pieces; j++) {
       const cloud = new THREE.Mesh(cloudGeometry, cloudMaterial);
-      cloud.position.set(c.startX+i*c.stepX+j*c.pieceX,c.y+Math.sin(i*c.yFrequency)*c.yRange+Math.sin(j)*c.pieceY,c.z-i%c.depthBands*c.depthStep);
-      cloud.scale.set(c.width,c.height+random()*c.heightSpread,c.depth);
+      cloud.position.set(
+        c.startX + i * c.stepX + j * c.pieceX,
+        c.y + Math.sin(i * c.yFrequency) * c.yRange + Math.sin(j) * c.pieceY,
+        c.z - (i % c.depthBands) * c.depthStep,
+      );
+      cloud.scale.set(c.width, c.height + random() * c.heightSpread, c.depth);
       scene.add(cloud);
     }
   }
 
   // Juncos en la orilla, sin invadir el recorrido del plato.
-  const r=C.reeds;
+  const r = C.reeds;
   const reedMaterial = material(r.color);
   const reedGeometry = new THREE.ConeGeometry(...r.geometry);
   for (const patch of r.patches) {
     for (let i = 0; i < r.count; i++) {
       const reed = new THREE.Mesh(reedGeometry, reedMaterial);
-      reed.position.set(patch[0]+random()*r.width,r.y,patch[1]+random()*r.depth);
+      reed.position.set(patch[0] + random() * r.width, r.y, patch[1] + random() * r.depth);
       reed.rotation.z = (random() - 0.5) * r.tilt;
       scene.add(reed);
     }
@@ -233,17 +276,27 @@ export function createEnvironment(scene) {
   const splashGroup = new THREE.Group();
   splashGroup.visible = false;
   scene.add(splashGroup);
-  const s=C.splash;
+  const s = C.splash;
   const rippleGeometry = new THREE.RingGeometry(s.ringInner, 1, 48);
   const ripples = Array.from({ length: s.rings }, () => {
-    const ripple = new THREE.Mesh(rippleGeometry, new THREE.MeshBasicMaterial({
-      color: s.ringColor, transparent: true, opacity: 0, depthWrite: false,
-    }));
+    const ripple = new THREE.Mesh(
+      rippleGeometry,
+      new THREE.MeshBasicMaterial({
+        color: s.ringColor,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      }),
+    );
     ripple.rotation.x = -Math.PI / 2;
     splashGroup.add(ripple);
     return ripple;
   });
-  const drops = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(s.dropRadius, 0), material(s.dropColor), s.dropCount);
+  const drops = new THREE.InstancedMesh(
+    new THREE.IcosahedronGeometry(s.dropRadius, 0),
+    material(s.dropColor),
+    s.dropCount,
+  );
   splashGroup.add(drops);
   let splashAge = Infinity;
 
@@ -267,11 +320,13 @@ export function createEnvironment(scene) {
     });
     drops.visible = splashAge < s.dropLifetime;
     for (let i = 0; i < s.dropCount; i++) {
-      const angle = i / s.dropCount * Math.PI * 2;
+      const angle = (i / s.dropCount) * Math.PI * 2;
       const speed = s.dropSpeed + (i % s.dropSpeedBands) * s.dropSpeedStep;
-      dummy.position.set(Math.cos(angle) * splashAge * speed,
-        Math.max(0, s.dropUpSpeed * splashAge - FLIGHT.gravity/2 * splashAge ** 2),
-        Math.sin(angle) * splashAge * speed);
+      dummy.position.set(
+        Math.cos(angle) * splashAge * speed,
+        Math.max(0, s.dropUpSpeed * splashAge - (FLIGHT.gravity / 2) * splashAge ** 2),
+        Math.sin(angle) * splashAge * speed,
+      );
       dummy.scale.setScalar(Math.max(0, 1 - splashAge / s.dropLifetime));
       dummy.updateMatrix();
       drops.setMatrixAt(i, dummy.matrix);

@@ -22,18 +22,18 @@ La bienvenida permite elegir **Jugar sin VR** o entrar con el visor. En escritor
 
 Pulsa **S**, clic en escritorio o el gatillo en VR para empezar. Antes de la primera tanda aparecen dos paneles grandes: **DIESTRO** y **ZURDO**. En escritorio se eligen con clic; en VR apunta a uno con el mando y pulsa el gatillo. Diestro asigna la culata a la derecha y el guardamanos a la izquierda; zurdo invierte los papeles. En VR la cuenta atrás espera a que ambos agarres estén sujetos.
 
-Al sujetar la escopeta por primera vez, su postura se calibra desde el hombro para que la proyección del cañón pase por el centro del visor. Los dos cañones quedan delante de la cámara y la culata entra desde el borde inferior del lado elegido. Después se conserva la puntería libre a dos manos. Se muestran manos y antebrazos de estilo sencillo en lugar de modelos de mandos: una mano rodea la empuñadura y la otra el guardamanos, acompañando la apertura de los cañones. Salir de VR vuelve a mostrar la bienvenida y pausa la partida; al volver a entrar se conserva el progreso y la mano elegida. Cada nuevo participante vuelve a elegir.
+Al sujetar la escopeta por primera vez, su postura se calibra desde el hombro para que la proyección del cañón pase por el centro del visor. Los dos cañones quedan delante de la cámara y la culata entra desde el borde inferior del lado elegido. Después se conserva la puntería libre a dos manos. Se muestran manos y antebrazos de estilo sencillo en lugar de modelos de mandos: una mano rodea la empuñadura y la otra el guardamanos, acompañando la apertura de los cañones. Salir de VR vuelve a mostrar la bienvenida y pausa la partida; al volver a entrar se conserva el progreso y la mano elegida. Cada nuevo jugador vuelve a elegir.
 
 ## Partida
 
-Cada participante juega **cinco tandas de dos platos**, una por cada ronda de dificultad: diez platos en total. Las velocidades y el abanico de elevaciones progresan por ronda. Hay dos cartuchos; se recarga manualmente antes de preparar otra tanda.
+Cada jugador juega **cinco tandas de dos platos**, una por cada ronda de dificultad: diez platos en total. Las velocidades y el abanico de elevaciones progresan por ronda. Hay dos cartuchos; se recarga manualmente antes de preparar otra tanda.
 
 - Un plato: 1 punto.
 - Dos platos con dos disparos acertados y sin recargar: 3 puntos **en total** por la tanda.
 - Dos platos con un único disparo: 2 puntos, según la regla acordada de doble perfecto con dos disparos.
 - Ovni: 5 puntos adicionales. Solo se puede cobrar una vez por aparición. No cuenta como plato ni como tanda.
 
-Los resultados por participante se conservan en la bienvenida durante la sesión de la página.
+Los resultados por jugador se conservan en la bienvenida durante la sesión de la página.
 
 ## Controles
 
@@ -51,7 +51,7 @@ La mira usa un aro amarillo grueso con contorno oscuro, un punto blanco y una cr
 
 ## Mandos VR con teclado
 
-Marca **Simular mandos VR con teclado** antes de entrar con el botón VR, o pulsa **V** dentro de la sesión. Se simulan los dos mandos y ambos agarres empiezan sujetos. Hace falta una sesión WebXR con visor real o emulado; esta opción sustituye a los mandos. Desactívala con V para volver a usar los mandos físicos y agárralos de nuevo.
+Activa **Mandos VR con teclado** en la ayuda de escritorio, o pulsa **V** dentro de la sesión VR. Se simulan los dos mandos y ambos agarres empiezan sujetos. Hace falta una sesión WebXR con visor real o emulado; esta opción sustituye a los mandos. Desactívala con V para volver a usar los mandos físicos y agárralos de nuevo.
 
 | Tecla | Acción |
 | --- | --- |
@@ -76,7 +76,7 @@ Los parámetros ajustables están en **src/config.js**:
 
 | Constante | Parámetros |
 | --- | --- |
-| `ARCADE` | Participante inicial, tandas por ronda, platos por tanda, puntuación, dificultad y tiempo de preparación |
+| `ARCADE` | Jugador inicial, tandas por ronda, platos por tanda, puntuación, dificultad y tiempo de preparación |
 | `SHOTGUN` | Cartuchos, recarga, dispersión, perdigones, retroceso y efectos |
 | `AIM` | Encogimiento por movimiento, crecimiento por acierto, límites y congelación tras fallo |
 | `CONTROLS` | Teclas y sus etiquetas |
@@ -90,7 +90,7 @@ Los parámetros ajustables están en **src/config.js**:
 | `FLIGHT`, `MACHINE`, `LAKE` | Física, máquina y superficie de caída |
 | `CLAY_MODEL`, `GUN_MODEL` | Perfiles, relieves, dimensiones y materiales de los modelos |
 | `GUN_VIEW`, `VIRTUAL_HANDS` | Posición desde el hombro, separación de la cámara, agarres, dedos, antebrazos y colores |
-| `HUD`, `VR_HELP`, `VISUAL`, `SCENERY` | Panel inferior, ayuda inmersiva, iluminación, sol, agua, vegetación y paisaje |
+| `HUD`, `VR_HELP`, `VISUAL`, `SCENERY` | Panel superior derecho, ayuda inmersiva, iluminación, sol, agua, vegetación y paisaje |
 
 El número de rondas se deriva del array `ARCADE.rounds`. Cada entrada tiene `tandas: 1`; cambiarlo a `5` en las cinco entradas produciría 25 tandas de dos platos, sin cambiar la lógica del juego.
 
@@ -106,3 +106,16 @@ Las pruebas de integración necesitan Internet y usan Three.js oficial en archiv
 `tests/pose-preview.html` permite inspeccionar únicamente el modelo desde la cámara, invertir los agarres y abrir la escopeta. Es una herramienta visual de desarrollo independiente del juego.
 
 `tests/keyboard-vr-preview.html` renderiza el controlador de disparo real con una sesión XR simulada para revisar la mira, la selección de lado, los agarres y las teclas sin visor. Es una herramienta de desarrollo con blancos estáticos, independiente de la partida principal.
+
+## Organización del código
+
+- `main.js` arranca la escena y conecta el bucle de animación.
+- `app.js` coordina la partida, las sesiones y los cambios de modo.
+- `game.js` guarda las reglas y la puntuación; `vr-session.js` guarda el modo, la pausa y la mano elegida.
+- `controls.js` recoge ratón, teclado y mandos; `shooting.js` calcula la postura del arma y resuelve los disparos.
+- `weapon.js` construye la escopeta; `shot-effects.js` dibuja las trazas y los fragmentos.
+- `interface.js` actualiza el HTML; `vr-panels.js` dibuja los paneles del visor; `messages.js` prepara los mensajes.
+- `plates.js` gestiona lanzamientos, trayectorias e impactos de los platos.
+- `player-scene.js` prepara cámara, luces y renderizador.
+
+Las pruebas de `tests/` forman parte del proyecto. La configuración de CodeSandbox sigue usando la plantilla estática.

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prueba visual de mandos VR con teclado</title>
+    <style>
+      body {
+        margin: 0;
+        font: 13px system-ui;
+        color: #fff;
+      }
+      canvas {
+        display: block;
+      }
+      aside {
+        position: fixed;
+        z-index: 2;
+        top: 12px;
+        left: 12px;
+        padding: 12px;
+        border-radius: 8px;
+        background: #102d31e8;
+        max-width: 500px;
+        pointer-events: none;
+      }
+      p {
+        margin: 4px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <strong>Prueba visual de mandos VR · sin visor</strong>
+      <p>S / Espacio: empezar · 1: zurdo · 2: diestro · flechas: apuntar</p>
+      <p>G / H: agarres · B: abrir y soltar para cerrar · C: centrar · TAB: ayuda</p>
+      <p id="status"></p>
+    </aside>
+    <script type="module">
+      import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
+      import { createShooting } from "../src/shooting.js";
+      import { createEnvironment } from "../src/environment.js";
+      import { createPlate } from "../src/models.js";
+      import { ClayGame } from "../src/game.js";
+      import { PLAYER, PLAYER_POSITION, SUN_POSITION, VISUAL } from "../src/config.js";
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(VISUAL.background);
+      scene.fog = new THREE.Fog(VISUAL.fogColor, VISUAL.fogNear, VISUAL.fogFar);
+      const rig = new THREE.Group();
+      rig.position.copy(PLAYER_POSITION);
+      scene.add(rig);
+      const camera = new THREE.PerspectiveCamera(
+        PLAYER.baseFov,
+        innerWidth / innerHeight,
+        PLAYER.near,
+        PLAYER.far,
+      );
+      camera.position.y = PLAYER.eyeHeight;
+      rig.add(camera);
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, VISUAL.pixelRatioLimit));
+      document.body.appendChild(renderer.domElement);
+      scene.add(
+        new THREE.HemisphereLight(VISUAL.skyLight, VISUAL.groundLight, VISUAL.ambientIntensity),
+      );
+      const sun = new THREE.DirectionalLight(VISUAL.sunlight, VISUAL.sunIntensity);
+      sun.position.copy(SUN_POSITION);
+      scene.add(sun);
+      const environment = createEnvironment(scene),
+        game = new ClayGame(),
+        targets = [];
+      const session = {
+        handedness: null,
+        handSelectionVisible: false,
+        helpVisible: false,
+      };
+      const xr = new THREE.EventDispatcher(),
+        controllers = [new THREE.Group(), new THREE.Group()],
+        grips = [new THREE.Group(), new THREE.Group()];
+      xr.isPresenting = true;
+      xr.getController = (i) => controllers[i];
+      xr.getControllerGrip = (i) => grips[i];
+      function begin() {
+        if (!session.handedness) {
+          session.handSelectionVisible = true;
+          return;
+        }
+        if (game.advance()) {
+          for (const target of targets) scene.remove(target);
+          targets.length = 0;
+        }
+      }
+      const shooting = createShooting({
+        scene,
+        camera,
+        renderer: { xr, domElement: renderer.domElement },
+        getStatus: () => game,
+        getSession: () => session,
+        getTargets: () => targets.filter((target) => target.visible),
+        requestShot: () => game.fire().fired,
+        onHit: (target) => {
+          target.visible = false;
+          game.resolvePlate(true);
+        },
+        onShot() {},
+        onReload: () => game.reload(),
+        onOpenReload: () => game.openAction(),
+        onCloseReload: () => game.closeAction(),
+        onCancelReload: () => game.cancelAction(),
+        onStart: begin,
+        onToggleHelp: () => {
+          session.helpVisible = !session.helpVisible;
+        },
+        onChooseHand: (side) => {
+          session.handedness = side;
+          session.handSelectionVisible = false;
+          begin();
+        },
+      });
+      shooting.setKeyboardSimulation(true);
+      let previous = null;
+      renderer.setAnimationLoop((time) => {
+        const delta = previous === null ? 0 : Math.min((time - previous) / 1000, 0.05);
+        previous = time;
+        if (!session.helpVisible) {
+          if (game.tick(delta)) {
+            for (const x of [-1.4, 1.4]) {
+              const target = createPlate();
+              target.position
+                .copy(PLAYER_POSITION)
+                .add(new THREE.Vector3(x, PLAYER.eyeHeight, -20));
+              target.rotation.x = Math.PI / 2;
+              targets.push(target);
+              scene.add(target);
+            }
+          }
+          environment.update(delta);
+        }
+        shooting.update(session.helpVisible ? 0 : delta);
+        renderer.render(scene, camera);
+        document.getElementById("status").textContent =
+          `${game.phase} · cartuchos ${game.ammo}/2 · ${game.breakOpen ? "abierta" : "cerrada"} · ${game.reloadReady ? "carga lista" : game.reloadRemaining > 0 ? "cargando…" : ""}`;
+      });
+      addEventListener("resize", () => {
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth, innerHeight);
+      });
+    </script>
+  </body>
+</html>
