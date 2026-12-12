@@ -20,9 +20,14 @@
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100svh;
   font-family: var(--retro-font);
   color: var(--text);
   background: var(--page);
+}
+body:not(.in-vr) {
+  display: flex;
+  flex-direction: column;
 }
 body.in-vr {
   overflow: hidden;
@@ -34,14 +39,23 @@ canvas {
   display: block;
   touch-action: none;
 }
+body > canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
 .welcome {
-  width: min(460px, 100%);
-  margin: 0 auto;
-  padding: max(48px, 8vh) 24px 24px;
+  position: relative;
+  z-index: 1;
+  width: min(560px, 100%);
+  margin: auto;
+  padding: 32px 24px;
 }
 h1 {
   margin: 0 0 32px;
-  font-size: clamp(22px, 4vw, 30px);
+  font-size: clamp(22px, 4vw, 36px);
   line-height: 1.6;
 }
 h2 {
@@ -50,28 +64,31 @@ h2 {
 }
 .entry-card {
   display: grid;
-  gap: 12px;
+  gap: 16px;
+  font-size: clamp(14px, 2vw, 18px);
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(21, 50, 56, 0.92);
+  box-shadow: 0 12px 40px #0005;
 }
 .entry-card > label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
-#player-input,
 #level-select {
   width: 100%;
-  padding: 12px;
+  padding: 16px;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--card);
   color: var(--text);
   font: inherit;
 }
-#player-input:focus,
 #level-select:focus {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-#player-input:disabled,
 #level-select:disabled {
   opacity: 0.65;
 }
@@ -80,10 +97,10 @@ h2 {
   display: block !important;
   width: 100% !important;
   margin: 0 !important;
-  padding: 14px 20px !important;
+  padding: 18px 20px !important;
   border: 0 !important;
   border-radius: 6px !important;
-  font: 400 12px var(--retro-font) !important;
+  font: 400 14px var(--retro-font) !important;
   color: #23322a !important;
   background: var(--accent) !important;
   opacity: 1 !important;

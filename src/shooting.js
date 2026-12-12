@@ -95,6 +95,7 @@ export function createShooting({
     renderer,
     getSession,
     isActive: active,
+    isAwaitingStart: () => getStatus().awaitingStart,
     onStart,
     onToggleHelp,
     onReload,

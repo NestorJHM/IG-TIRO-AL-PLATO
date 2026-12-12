@@ -1,5 +1,5 @@
 import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
-import { LAKE, SUN_POSITION, isInsideLake } from "./world.js";
+import { LAKE, isInsideLake } from "./world.js";
 import { DOCK, FLIGHT, SCENERY as C } from "./config.js";
 
 // Geometría sencilla y materiales compartidos: el paisaje también funciona en VR.
@@ -15,40 +15,6 @@ export function createEnvironment(scene) {
   const sand = material(C.sand);
   const wood = C.wood.map(material);
   const rockMaterials = C.rocks.map(material);
-
-  // Sol visible a la derecha, en la misma dirección que la luz principal.
-  const sun = new THREE.Mesh(
-    new THREE.SphereGeometry(C.sun.radius, 24, 16),
-    new THREE.MeshBasicMaterial({ color: C.sun.color, fog: false }),
-  );
-  sun.position.copy(SUN_POSITION);
-  scene.add(sun);
-  const glowCanvas = document.createElement("canvas");
-  glowCanvas.width = glowCanvas.height = C.sun.textureSize;
-  const glowContext = glowCanvas.getContext("2d");
-  const halfTexture = C.sun.textureSize / 2;
-  const glow = glowContext.createRadialGradient(
-    halfTexture,
-    halfTexture,
-    C.sun.glowInner,
-    halfTexture,
-    halfTexture,
-    halfTexture,
-  );
-  for (const [offset, color] of C.sun.stops) glow.addColorStop(offset, color);
-  glowContext.fillStyle = glow;
-  glowContext.fillRect(0, 0, C.sun.textureSize, C.sun.textureSize);
-  const sunGlow = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: new THREE.CanvasTexture(glowCanvas),
-      transparent: true,
-      depthWrite: false,
-      fog: false,
-    }),
-  );
-  sunGlow.position.copy(SUN_POSITION);
-  sunGlow.scale.set(C.sun.glowSize, C.sun.glowSize, 1);
-  scene.add(sunGlow);
 
   // El terreno tiene un hueco real: no hay un plano de hierba encima del agua.
   const terrainShape = new THREE.Shape();

@@ -40,6 +40,10 @@ export class ClayGame {
   get newPlayer() {
     return ["ready", "finished"].includes(this.phase);
   }
+  get waitingForReloadPrompt() {
+    return this.phase === "between" && this.betweenNeedsReload &&
+      this.betweenElapsed < this.options.reloadPromptSeconds;
+  }
   get startBlockReason() {
     if (this.breakOpen) return "Cierra la escopeta antes de empezar.";
     if (this.reloadRemaining > 0) return "Espera a que termine la recarga.";
@@ -61,6 +65,8 @@ export class ClayGame {
     this.breakOpen = false;
     this.cooldown = 0;
     this.countdown = 0;
+    this.betweenElapsed = 0;
+    this.betweenNeedsReload = false;
     this.remaining = 0;
     this.hits = 0;
     this.shots = 0;
@@ -149,6 +155,7 @@ export class ClayGame {
     this.reloadReady = false;
   }
   tick(delta) {
+    if (this.phase === "between") this.betweenElapsed += delta;
     this.cooldown = Math.max(0, this.cooldown - delta);
     if (this.reloadRemaining > 0) {
       this.reloadRemaining = Math.max(0, this.reloadRemaining - delta);
@@ -192,6 +199,8 @@ export class ClayGame {
         this.perfectDoubles++;
       }
       this.completedTandas++;
+      this.betweenElapsed = 0;
+      this.betweenNeedsReload = this.ammo < this.options.minAmmoToStart;
       this.phase = this.completedTandas === this.totalTandas ? "finished" : "between";
     }
   }

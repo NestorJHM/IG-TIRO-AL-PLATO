@@ -12,6 +12,7 @@ export const ARCADE = freeze({
   nameMaxLength: 40,
   targetsPerTanda: 2,
   countdownSeconds: 1.5,
+  reloadPromptSeconds: 1.5,
   minAmmoToStart: 2,
   platePoints: 1,
   perfectDoublePoints: 3,
@@ -20,7 +21,7 @@ export const ARCADE = freeze({
   rounds: [
     {
       name: "Iniciación",
-      tandas: 1,
+      tandas: 2,
       minSpeed: 14,
       maxSpeed: 16,
       minAngleDegrees: 55,
@@ -28,7 +29,7 @@ export const ARCADE = freeze({
     },
     {
       name: "Ritmo",
-      tandas: 1,
+      tandas: 2,
       minSpeed: 16,
       maxSpeed: 17.5,
       minAngleDegrees: 50,
@@ -36,7 +37,7 @@ export const ARCADE = freeze({
     },
     {
       name: "Precisión",
-      tandas: 1,
+      tandas: 2,
       minSpeed: 17.5,
       maxSpeed: 19,
       minAngleDegrees: 45,
@@ -44,7 +45,7 @@ export const ARCADE = freeze({
     },
     {
       name: "Desafío",
-      tandas: 1,
+      tandas: 2,
       minSpeed: 19,
       maxSpeed: 20.5,
       minAngleDegrees: 42,
@@ -52,7 +53,7 @@ export const ARCADE = freeze({
     },
     {
       name: "Experto",
-      tandas: 1,
+      tandas: 2,
       minSpeed: 20.5,
       maxSpeed: 22,
       minAngleDegrees: 40,
@@ -432,7 +433,6 @@ export const HUD = freeze({
   scoreHeight: 320,
   scoreWorldWidth: 1,
   scoreWorldHeight: 0.3125,
-  calloutFlashes: 3,
   renderOrder: 1000,
   background: "rgba(10,20,20,0.82)",
   foreground: "#ffffff",
@@ -451,7 +451,7 @@ export const HUD = freeze({
 export const VR_HELP = freeze({
   width: 1600,
   height: 1280,
-  illustration: "../assets/images/vr-grip-guide.png",
+  illustration: "../assets/images/vr-grip-guide.png?v=sin-tab",
   position: { x: 0, y: 0, z: -1.7 },
   worldWidth: 2,
   worldHeight: 1.6,

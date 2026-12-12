@@ -2,6 +2,29 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { VRSessionGate } from "../src/vr-session.js";
 
+test("la guía pausa el juego y al continuar abre la selección de mano", () => {
+  const session = new VRSessionGate();
+  session.enter();
+  session.showIntro();
+  assert.equal(session.running, false);
+  assert.equal(session.introVisible, true);
+  assert.equal(session.handSelectionVisible, false);
+  assert.equal(session.chooseHand("right"), false);
+  session.setHelp(false);
+  assert.equal(session.introVisible, false);
+  assert.equal(session.helpVisible, false);
+  assert.equal(session.handSelectionVisible, true);
+  assert.equal(session.chooseHand("right"), true);
+  session.completeStart();
+  session.exit();
+  session.enter();
+  session.showIntro();
+  assert.equal(session.introVisible, false, "La guía no se repite al volver a entrar");
+  session.requestStart();
+  assert.equal(session.handSelectionVisible, false);
+  assert.equal(session.handedness, "right");
+});
+
 test("antes de entrar en VR no hay simulación activa", () => {
   const session = new VRSessionGate();
   assert.equal(session.active, false);
@@ -49,7 +72,7 @@ test("el primer inicio pide mano y solo una elección válida permite preparar l
   assert.equal(session.requestStart(), true);
 });
 
-test("se conserva la mano al pausar y se elige de nuevo para otro jugador", () => {
+test("se conserva la mano al pausar y al comenzar otra partida", () => {
   const session = new VRSessionGate();
   session.enter();
   session.requestStart();
@@ -60,9 +83,7 @@ test("se conserva la mano al pausar y se elige de nuevo para otro jugador", () =
   session.enter();
   assert.equal(session.handedness, "right");
   session.requestStart(true);
-  assert.equal(session.handedness, null);
-  assert.equal(session.choosingHand, true);
-  session.chooseHand("left");
-  session.requestStart(true);
-  assert.equal(session.handedness, "left", "No vuelve a borrar una elección pendiente");
+  assert.equal(session.handedness, "right");
+  assert.equal(session.choosingHand, false);
+  assert.equal(session.chooseHand("left"), false);
 });

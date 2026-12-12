@@ -9,6 +9,7 @@ export function createControls({
   renderer,
   getSession,
   isActive,
+  isAwaitingStart = () => false,
   onStart,
   onToggleHelp,
   onReload,
@@ -37,6 +38,10 @@ export function createControls({
 
   function handleVRTrigger(hand) {
     const session = getSession();
+    if (renderer.xr.isPresenting && !simulator.enabled && session.introVisible) {
+      onStart?.();
+      return;
+    }
     if (!renderer.xr.isPresenting || simulator.enabled || session.helpVisible) return;
     if (session.handSelectionVisible) {
       handSelection.setVisible(true);
@@ -44,7 +49,7 @@ export function createControls({
       if (choice) onChooseHand?.(choice);
       return;
     }
-    if (!session.handedness) {
+    if (!session.handedness || isAwaitingStart()) {
       onStart?.();
       return;
     }
@@ -159,6 +164,11 @@ export function createControls({
       return;
     if (renderer.xr.isPresenting && handleSimulationKey(event)) return;
     if (event.repeat) return;
+    if (getSession().introVisible && ["Enter", KEYBOARD_VR.keys.trigger].includes(event.code)) {
+      event.preventDefault();
+      onStart?.();
+      return;
+    }
     if (
       event.code === KEYBOARD_VR.keys.reset &&
       !simulator.enabled &&

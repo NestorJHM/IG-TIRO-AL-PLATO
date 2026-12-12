@@ -24,6 +24,7 @@ export function getVRInstruction(game, session, { rig, pair, keyboardEnabled, bo
     return "R O GESTO: RECARGAR";
   }
   if (bonusActive) return `OVNI +${game.options.ufoPoints} · GATILLO: DISPARAR`;
+  if (game.phase === "between") return "SIGUIENTE TANDA AUTOMATICA";
   if (game.awaitingStart) return "S O GATILLO: EMPEZAR TANDA";
   if (game.phase === "countdown") return "PREPARATE…";
   return "GATILLO: DISPARAR";

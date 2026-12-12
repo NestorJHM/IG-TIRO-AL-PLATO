@@ -1,15 +1,17 @@
-import { ClayGame } from "./game.js";
+/*  */import { ClayGame } from "./game.js";
 import { VRSessionGate } from "./vr-session.js";
 import { createEnvironment } from "./environment.js";
 import { createBonus } from "./bonus.js";
 import { createPlateField } from "./plates.js";
 import { createShooting } from "./shooting.js";
 import { createInterface } from "./interface.js";
+import { createWelcomeScene } from "./welcome-scene.js";
 
 export function createGameApp({ scene, camera, renderer, updateHeadPose }) {
   const game = new ClayGame();
   const session = new VRSessionGate();
   const environment = createEnvironment(scene);
+  const welcomeScene = createWelcomeScene(scene, camera);
   const bonus = createBonus(scene);
   const plates = createPlateField({
     scene,
@@ -58,6 +60,11 @@ export function createGameApp({ scene, camera, renderer, updateHeadPose }) {
 
   function enterVR() {
     session.enter();
+    welcomeScene.hide();
+    if (game.newPlayer && !session.handedness) {
+      if (session.introSeen) session.requestStart();
+      else session.showIntro();
+    }
     shooting.resetPose();
     previousTime = null;
     refreshUI();
@@ -83,11 +90,12 @@ export function createGameApp({ scene, camera, renderer, updateHeadPose }) {
 
   function startTanda() {
     if (!session.running || !game.awaitingStart) return;
+    if (game.waitingForReloadPrompt) return;
+    session.requestStart();
     if (game.startBlockReason) {
       refreshUI();
       return;
     }
-    session.requestStart(game.phase === "finished");
     if (!session.choosingHand && shooting.isReady()) completeStart();
     refreshUI();
   }
@@ -158,6 +166,11 @@ export function createGameApp({ scene, camera, renderer, updateHeadPose }) {
       plates.schedule(wave, game.difficulty, game.level.plateDiameter);
     }
     plates.update(delta);
+    if (
+      game.phase === "between" &&
+      !game.waitingForReloadPrompt &&
+      !game.startBlockReason && shooting.isReady()
+    ) startTanda();
     refreshUI();
   }
 
@@ -173,13 +186,14 @@ export function createGameApp({ scene, camera, renderer, updateHeadPose }) {
     update(time) {
       if (!session.active || !renderer.xr.isPresenting) {
         previousTime = null;
+        welcomeScene.update(time, renderer, environment);
         return;
       }
       updateHeadPose();
       let delta = previousTime === null ? 0 : Math.max(0, (time - previousTime) / 1000);
       previousTime = time;
       if (session.running) {
-        if (session.pendingStart && !session.choosingHand && shooting.isReady()) {
+        if (session.pendingStart && !session.choosingHand && !game.startBlockReason && shooting.isReady()) {
           completeStart();
           delta = 0;
         }

@@ -66,14 +66,14 @@ test("la selección de mano conserva su elección al salir y no aparece en la bi
   const { session } = setup();
   session.completeStart();
   session.requestStart(true);
-  assert.equal(session.handSelectionVisible, true);
+  assert.equal(session.handSelectionVisible, false);
   session.exit();
   assert.equal(session.handSelectionVisible, false);
   assert.equal(session.active, false);
   session.enter();
-  assert.equal(session.handSelectionVisible, true);
-  assert.equal(session.chooseHand("left"), true);
+  assert.equal(session.handSelectionVisible, false);
+  assert.equal(session.chooseHand("left"), false);
   session.exit();
   session.enter();
-  assert.equal(session.handedness, "left");
+  assert.equal(session.handedness, "right");
 });

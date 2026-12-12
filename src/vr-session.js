@@ -6,6 +6,8 @@ export class VRSessionGate {
     this.handedness = null;
     this.choosingHand = false;
     this.pendingStart = false;
+    this.introVisible = false;
+    this.introSeen = false;
   }
   get handSelectionVisible() {
     return this.active && this.choosingHand;
@@ -16,17 +18,30 @@ export class VRSessionGate {
   enter() {
     this.active = true;
     this.helpVisible = false;
+    this.introVisible = false;
   }
   exit() {
     this.active = false;
     this.helpVisible = false;
+    this.introVisible = false;
+  }
+  showIntro() {
+    if (!this.active || this.introSeen) return;
+    this.introVisible = true;
+    this.helpVisible = true;
+    this.choosingHand = false;
   }
   setHelp(show) {
+    if (this.introVisible && !show) {
+      this.introVisible = this.helpVisible = false;
+      this.introSeen = true;
+      this.requestStart();
+      return;
+    }
     this.helpVisible = this.active && show;
   }
-  requestStart(newPlayer = false) {
+  requestStart() {
     if (!this.running) return false;
-    if (newPlayer && !this.pendingStart && !this.choosingHand) this.handedness = null;
     this.pendingStart = true;
     this.choosingHand = !this.handedness;
     return !this.choosingHand;

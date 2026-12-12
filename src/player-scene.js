@@ -27,7 +27,16 @@ export function createPlayerScene() {
   renderer.xr.setReferenceSpaceType("local-floor");
   renderer.domElement.hidden = true;
   document.body.appendChild(renderer.domElement);
-  document.getElementById("vr-entry").appendChild(VRButton.createButton(renderer));
+  const vrButton = VRButton.createButton(renderer);
+  const translateButton = () => {
+    if (vrButton.textContent === "ENTER VR") vrButton.textContent = "ENTRAR VR";
+    if (vrButton.textContent === "EXIT VR") vrButton.textContent = "SALIR VR";
+  };
+  translateButton();
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(translateButton).observe(vrButton, { childList: true, characterData: true, subtree: true });
+  }
+  document.getElementById("vr-entry").appendChild(vrButton);
   scene.add(
     new THREE.HemisphereLight(VISUAL.skyLight, VISUAL.groundLight, VISUAL.ambientIntensity),
   );

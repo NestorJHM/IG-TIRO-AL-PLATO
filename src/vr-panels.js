@@ -4,11 +4,6 @@ import { getVRInstruction } from "./messages.js";
 import { getViewBounds } from "./view-layout.js";
 import { RETRO_FONT, drawRetroText, wrapText } from "./retro-text.js";
 
-function flashVisible(elapsed, duration) {
-  const step = duration / (HUD.calloutFlashes * 2);
-  return elapsed >= 0 && elapsed < duration && Math.floor(elapsed / step) % 2 === 0;
-}
-
 function createPanel(camera, name, options) {
   const canvas = document.createElement("canvas");
   canvas.width = options.width;
@@ -101,8 +96,6 @@ export function createVRPanels(camera) {
   let previousStatus = "";
   let previousReminder = "";
   let hudRemaining = HUD.feedbackSeconds;
-  let lastCompletedTandas = 0;
-  let reminderElapsed = Infinity;
 
   const helpImage = document.createElement("img");
   let illustrationReady = false;
@@ -148,7 +141,7 @@ export function createVRPanels(camera) {
     reminder.scale.setScalar(reminderScale);
     reminder.position.set(
       (bounds.left + bounds.right) / 2,
-      bounds.bottom + marginY + (0.4 * reminderScale) / 2,
+      (bounds.bottom + bounds.top) / 2,
       -HUD.distance,
     );
     const helpBounds = getViewBounds(viewCamera, -VR_HELP.position.z);
@@ -169,6 +162,23 @@ export function createVRPanels(camera) {
     );
   }
   function updateHelp(status, session, keyboardEnabled) {
+    if (session.introVisible) {
+      const key = `intro|${illustrationReady}`;
+      if (key === previousHelp) return;
+      previousHelp = key;
+      helpContext.clearRect(0, 0, VR_HELP.width, VR_HELP.height);
+      helpContext.fillStyle = HUD.background;
+      helpContext.fillRect(0, 0, VR_HELP.width, VR_HELP.height);
+      if (illustrationReady) {
+        const imageHeight = VR_HELP.width * helpImage.naturalHeight / helpImage.naturalWidth;
+        helpContext.drawImage(helpImage, 0, 0, VR_HELP.width, imageHeight);
+      }
+      helpContext.textAlign = "center";
+      drawRetroText(helpContext, "COMO SUJETAR LA ESCOPETA", VR_HELP.width / 2, 1040, 40, HUD.foreground);
+      drawRetroText(helpContext, "GATILLO / Y-B / ENTER: CONTINUAR", VR_HELP.width / 2, 1160, 36, HUD.scoreColor);
+      helpTexture.needsUpdate = true;
+      return;
+    }
     const controls = keyboardEnabled
       ? [
           "FLECHAS: APUNTAR",
@@ -229,10 +239,7 @@ export function createVRPanels(camera) {
 
   function updateHUD(game, session, context) {
     const line = getVRInstruction(game, session, context);
-    const reloading = game.reloadRemaining > 0;
-    const reloadElapsed = game.weapon.reloadSeconds - game.reloadRemaining;
-    const showInstruction = !reloading || Math.floor(reloadElapsed / 0.2) % 2 === 0;
-    const key = `${game.ammo}|${line}|${showInstruction}`;
+    const key = `${game.ammo}|${line}`;
     if (key === previousHUD) return;
     previousHUD = key;
     hudContext.clearRect(0, 0, HUD.width, HUD.height);
@@ -253,20 +260,18 @@ export function createVRPanels(camera) {
       HUD.numberSize,
       game.ammo ? HUD.ammoColor : HUD.emptyColor,
     );
-    if (showInstruction) {
-      wrapText(line, 24)
-        .slice(0, 3)
-        .forEach((text, index) => {
-          drawRetroText(
-            hudContext,
-            text,
-            HUD.width / 2,
-            HUD.instructionY + index * HUD.instructionLineHeight,
-            HUD.instructionSize,
-            HUD.foreground,
-          );
-        });
-    }
+    wrapText(line, 24)
+      .slice(0, 3)
+      .forEach((text, index) => {
+        drawRetroText(
+          hudContext,
+          text,
+          HUD.width / 2,
+          HUD.instructionY + index * HUD.instructionLineHeight,
+          HUD.instructionSize,
+          HUD.foreground,
+        );
+      });
     hudTexture.needsUpdate = true;
   }
 
@@ -297,22 +302,22 @@ export function createVRPanels(camera) {
     scoreTexture.needsUpdate = true;
   }
 
-  function updateReminder(game) {
-    const needsReload = Boolean(game.startBlockReason);
-    const key = `${game.phase}|${needsReload}`;
+  function updateReminder(game, session) {
+    const key = `${game.phase}|${session.pendingStart}`;
     if (key === previousReminder) return;
     previousReminder = key;
     const lines =
       game.phase === "finished"
-        ? ["PULSA EL GATILLO", "PARA UNA NUEVA PARTIDA"]
-        : needsReload
-          ? ["RECARGA Y PULSA", "EL GATILLO PARA", "LANZAR LOS PLATOS"]
-          : ["PULSA EL GATILLO", "PARA LANZAR LOS PLATOS"];
+        ? session.pendingStart
+          ? ["CIERRA Y SUJETA", "LA ESCOPETA"]
+          : ["PULSA EL GATILLO", "PARA NUEVA TANDA"]
+        : ["¡RECARGA!"];
     reminderContext.clearRect(0, 0, 1024, 256);
     reminderContext.textAlign = "center";
-    const firstY = (256 - (lines.length - 1) * 56) / 2 + 18;
+    const fontSize = game.phase === "finished" ? 40 : 96;
+    const firstY = (256 - (lines.length - 1) * 56) / 2 + fontSize / 2;
     lines.forEach((line, index) => {
-      drawRetroText(reminderContext, line, 512, firstY + index * 56, 40, HUD.scoreColor);
+      drawRetroText(reminderContext, line, 512, firstY + index * 56, fontSize, HUD.scoreColor);
     });
     reminderTexture.needsUpdate = true;
   }
@@ -334,33 +339,25 @@ export function createVRPanels(camera) {
         hudRemaining = HUD.feedbackSeconds;
       } else hudRemaining = Math.max(0, hudRemaining - delta);
 
-      if (game.completedTandas !== lastCompletedTandas) {
-        lastCompletedTandas = game.completedTandas;
-        reminderElapsed = lastCompletedTandas > 0 ? 0 : Infinity;
-      } else reminderElapsed += delta;
       const reminderActive =
-        ["between", "finished"].includes(game.phase) &&
-        reminderElapsed < game.options.countdownSeconds;
+        game.waitingForReloadPrompt ||
+        game.phase === "finished";
 
       hud.visible =
         overlays &&
         (hudRemaining > 0 || game.reloadRemaining > 0 || game.breakOpen ||
           Boolean(session.handedness && !context.rig.valid));
       score.visible = overlays && (hudRemaining > 0 || game.phase === "finished");
-      reminder.visible =
-        overlays && reminderActive &&
-        flashVisible(reminderElapsed, game.options.countdownSeconds);
+      const reminderLit = game.phase !== "between" || Math.floor(game.betweenElapsed / 0.25) % 2 === 0;
+      reminder.visible = overlays && reminderActive && reminderLit;
       hint.visible = overlays && !reminderActive;
       helpPanel.visible = context.inVR && Boolean(session.helpVisible);
-      const elapsed = game.options.countdownSeconds - game.countdown;
-      callout.visible =
-        overlays && game.phase === "countdown" &&
-        flashVisible(elapsed, game.options.countdownSeconds);
+      callout.visible = overlays && game.phase === "countdown";
       if (!context.inVR) return;
       layoutPanels(context.viewCamera);
       updateHUD(game, session, context);
       updateScore(game);
-      if (reminderActive) updateReminder(game);
+      if (reminderActive) updateReminder(game, session);
       if (helpPanel.visible) updateHelp(game, session, context.keyboardEnabled);
     },
   };

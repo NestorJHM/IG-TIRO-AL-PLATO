@@ -186,7 +186,8 @@ try {
   };
 
   assert.equal(el("welcome").hidden, false);
-  assert.equal(renderer.domElement.hidden, true);
+  assert.equal(renderer.domElement.hidden, false);
+  assert.equal(elements.has("player-input"), false, "La bienvenida no pide nombre");
   assert.equal(el("vr-entry").children.length, 1);
   assert.equal(el("level-select").value, "beginner");
   el("level-select").value = "pro";
@@ -202,7 +203,13 @@ try {
     clientY: 360,
   });
   frame(30);
-  assert.equal(renderer.renderCalls, 0, "La bienvenida no activa ningún modo");
+  assert.ok(renderer.renderCalls > 0, "La bienvenida dibuja el escenario sin iniciar el juego");
+  const birds = renderer.scene.getObjectByName("welcome-birds");
+  assert.equal(birds.visible, true);
+  assert.equal(birds.children.length, 7);
+  const birdPosition = birds.children[0].position.clone();
+  frame(1);
+  assert.notDeepEqual(birds.children[0].position.toArray(), birdPosition.toArray());
   assert.equal(game.phase, "ready");
   assert.equal(game.launchedTandas, 0);
   assert.equal(game.shots, 0);
@@ -211,6 +218,18 @@ try {
   assert.equal(el("welcome").hidden, true);
   assert.equal(renderer.domElement.hidden, false);
   assert.equal(game.phase, "ready", "Entrar da tiempo a sujetar los mandos");
+  assert.equal(birds.visible, false, "Los pájaros desaparecen durante la sesión VR");
+  assert.equal(session.introVisible, true);
+  assert.equal(session.handSelectionVisible, false, "La guía precede a la elección de mano");
+  assert.equal(renderer.scene.getObjectByName("vr-instructions").visible, true);
+  const introCountdown = game.countdown;
+  frame(5);
+  assert.equal(game.countdown, introCountdown);
+  key("Enter");
+  frame(0);
+  assert.equal(session.introVisible, false);
+  assert.equal(session.handSelectionVisible, true, "Entrar en VR muestra la selección sin gatillo");
+  assert.equal(renderer.scene.getObjectByName("handedness-menu").visible, true);
   const hud = renderer.scene.getObjectByName("player-status");
   assert.equal(
     hud.material.map.image.context.operations.some((op) => op[0] === "fillRect"),
@@ -234,7 +253,7 @@ try {
     "La puntuación queda dentro del margen superior derecho",
   );
   assert.equal(score.material.transparent, true);
-  assert.equal(score.visible, true);
+  assert.equal(score.visible, false, "La elección de mano oculta la puntuación");
   const checkHUDScale = () => {
     const ammoPixel = (hud.scale.x * HUD.worldWidth) / HUD.width;
     const scorePixel = (score.scale.x * HUD.scoreWorldWidth) / HUD.scoreWidth;
@@ -268,19 +287,40 @@ try {
     viewCamera: signalCamera,
   };
   signalGame.advance();
-  let flashes = 0,
-    wasVisible = false;
   for (let step = 0; step < 12; step++) {
     signalPanels.update(signalGame, signalSession, signalContext);
-    assert.equal(signal.visible, step % 4 < 2, `Parpadeo a los ${step / 8} segundos`);
-    if (signal.visible && !wasVisible) flashes++;
-    wasVisible = signal.visible;
+    assert.equal(signal.visible, true, `Aviso fijo a los ${step / 8} segundos`);
     const launched = signalGame.tick(0.125);
     assert.equal(launched, step === 11 ? 2 : 0, "Los platos esperan a completar 1,5 segundos");
   }
-  assert.equal(flashes, 3);
   signalPanels.update(signalGame, signalSession, signalContext);
   assert.equal(signal.visible, false);
+  signalGame.ammo = 0;
+  signalGame.resolvePlate(false);
+  signalGame.resolvePlate(false);
+  const reloadSignal = signalCamera.getObjectByName("next-tanda-reminder");
+  for (let step = 0; step < 12; step++) {
+    signalPanels.update(signalGame, signalSession, signalContext);
+    assert.equal(reloadSignal.visible, step % 4 < 2, "¡RECARGA! parpadea cada 0,25 segundos");
+    assert.ok(Math.abs(reloadSignal.position.x) < 1e-8);
+    assert.ok(Math.abs(reloadSignal.position.y) < 1e-8, "Aviso en mitad de pantalla");
+    signalGame.tick(0.125);
+  }
+  assert.deepEqual(
+    [...new Set(reloadSignal.material.map.image.context.operations
+      .filter((op) => op[0] === "fillText").map((op) => op[1]))],
+    ["¡RECARGA!"],
+  );
+  signalPanels.update(signalGame, signalSession, signalContext);
+  assert.equal(reloadSignal.visible, false, "¡RECARGA! desaparece al cumplir 1,5 segundos");
+  signalGame.reset();
+  signalGame.advance();
+  signalGame.tick(signalGame.options.countdownSeconds);
+  signalGame.resolvePlate(false);
+  signalGame.resolvePlate(false);
+  signalPanels.update(signalGame, signalSession, signalContext);
+  assert.equal(signalGame.waitingForReloadPrompt, false, "Sin gastar cartuchos no se pide recarga");
+  assert.equal(reloadSignal.visible, false);
   for (const [i, handedness] of [
     [0, "left"],
     [1, "right"],
@@ -292,12 +332,11 @@ try {
   }
   renderer.grips[1].position.set(0.2, 1.3, -0.25);
   renderer.grips[0].position.set(0.2, 1.3, -0.65);
-  hand(1, "selectstart");
   assert.equal(game.phase, "ready", "No empieza sin agarrar la escopeta");
   assert.equal(
     session.handSelectionVisible,
     true,
-    "El gatillo abre la elección de mano antes de la primera tanda",
+    "La elección de mano ya está abierta antes de la primera tanda",
   );
   assert.equal(game.launchedTandas, 0);
   key(CONTROLS.start);
@@ -396,7 +435,7 @@ try {
   frame(100);
   assert.equal(game.countdown, pausedCountdown, "Salir del visor congela la cuenta atrás");
   assert.equal(el("welcome").hidden, false);
-  assert.equal(renderer.domElement.hidden, true);
+  assert.equal(renderer.domElement.hidden, false);
   assert.equal("helpVisible" in game, false, "La pausa pertenece solo a la sesión");
   enter();
   assert.equal(game.countdown, pausedCountdown, "Volver no reinicia ni salta tiempo");
@@ -438,39 +477,62 @@ try {
   const draws = renderer.renderCalls;
   exit();
   frame(100);
-  assert.equal(renderer.renderCalls, draws, "Fuera de VR no se renderiza el escenario");
+  assert.ok(renderer.renderCalls > draws, "Fuera de VR se dibuja la bienvenida");
   if (plate)
     assert.deepEqual(plate.position.toArray(), position.toArray(), "Los platos tampoco avanzan");
   enter();
   grab();
+  game.ammo = 0;
   frame(10);
   assert.equal(game.phase, "between");
-  const previousAmmo = game.ammo;
+  frame(0);
+  const reminder = renderer.scene.getObjectByName("next-tanda-reminder");
+  assert.equal(reminder.visible, true);
   hand(1, "selectstart");
-  assert.equal(
-    game.launchedTandas,
-    2,
-    "El gatillo de la culata también empieza la siguiente tanda",
-  );
-  assert.equal(game.ammo, previousAmmo, "Empezar con el gatillo no consume un disparo");
+  assert.equal(game.launchedTandas, 1, "El gatillo no acorta el aviso de recarga");
+  key(CONTROLS.reload);
+  frame(SHOTGUN.reloadSeconds);
+  assert.equal(game.phase, "between", "Una recarga rápida respeta los 1,5 segundos del aviso");
+  assert.equal(reminder.visible, true);
+  frame(0.3);
+  assert.equal(game.launchedTandas, 2, "La recarga inicia la siguiente tanda sin gatillo");
+  assert.equal(game.ammo, SHOTGUN.capacity, "El inicio automático no consume cartuchos");
   frame(0);
   assert.equal(callout.visible, true, "El aviso vuelve a aparecer antes de la siguiente tanda");
+  assert.equal(reminder.visible, false);
+  game.ammo = 0;
   frame(10);
-  key(CONTROLS.start);
-  assert.equal(game.launchedTandas, 3, "S sigue funcionando para empezar tandas");
-  for (let i = game.launchedTandas; i < game.totalTandas; i++) {
-    frame(10);
-    key(CONTROLS.start);
-  }
+  game.openAction();
+  frame(SHOTGUN.reloadSeconds);
+  frame(0.3);
+  assert.equal(game.phase, "between", "El gesto debe terminar cerrando la escopeta");
+  assert.equal(game.reloadReady, true);
+  game.closeAction();
+  frame(0);
+  assert.equal(game.launchedTandas, 3, "Cerrar tras recargar inicia la tanda sin gatillo");
+  assert.equal(callout.visible, true);
+  for (let step = 0; step < 24 && game.phase !== "finished"; step++) frame(10);
+  assert.equal(game.launchedTandas, 10, "Cada partida completa exactamente diez tandas");
   frame(10);
   assert.equal(game.phase, "finished");
-  key(CONTROLS.start);
-  assert.equal(session.handSelectionVisible, true, "Otro jugador vuelve a elegir mano");
-  choose("left");
-  renderer.grips[0].position.set(0.2, 1.3, -0.25);
-  renderer.grips[1].position.set(0.2, 1.3, -0.65);
+  assert.equal(game.launchedTandas, 10, "No se inicia una undécima tanda automáticamente");
+  assert.equal(reminder.visible, true, "El aviso final permanece hasta pulsar el gatillo");
+  assert.ok(reminder.material.map.image.context.operations.some((op) => op[1] === "PARA NUEVA TANDA"));
+  frame(30);
+  assert.equal(reminder.visible, true);
+  hand(1, "squeezeend");
+  game.openAction();
+  hand(0, "selectstart");
+  assert.equal(session.pendingStart, true, "El gatillo de cualquiera de los mandos solicita otra partida");
   frame(0.016);
-  assert.equal(session.handedness, "left");
+  assert.equal(game.phase, "finished", "Espera a que la escopeta esté cerrada y sujeta");
+  assert.ok(reminder.material.map.image.context.operations.some((op) => op[1] === "CIERRA Y SUJETA"));
+  game.closeAction();
+  grab();
+  assert.equal(session.introVisible, false, "La guía solo aparece al principio");
+  assert.equal(session.handSelectionVisible, false, "La siguiente partida conserva el lado");
+  frame(0.016);
+  assert.equal(session.handedness, "right");
   assert.equal(game.launchedTandas, 1);
   assert.equal(game.phase, "countdown");
   assert.equal(renderer.scene.getObjectByName("handedness-menu").visible, false);
@@ -578,12 +640,11 @@ try {
   }
   key(k.trigger);
   frame(0.02);
-  assert.equal(session.handSelectionVisible, true);
-  key(k.chooseLeft);
-  frame(0.02);
-  assert.equal(session.handedness, "left");
+  assert.equal(session.introVisible, false);
+  assert.equal(session.handSelectionVisible, false);
+  assert.equal(session.handedness, "right");
   assert.equal(game.phase, "countdown");
-  assert.equal(renderer.scene.getObjectByName("stock-hand").userData.handedness, "left");
+  assert.equal(renderer.scene.getObjectByName("stock-hand").userData.handedness, "right");
   exit();
   key(k.toggle);
   assert.equal(
@@ -624,8 +685,8 @@ try {
   );
   const trackedCamera = renderer.camera;
   const headPosition = trackedCamera.getWorldPosition(new THREE.Vector3());
-  const stockGrip = renderer.scene.getObjectByName("keyboard-left-grip");
-  const frontGrip = renderer.scene.getObjectByName("keyboard-right-grip");
+  const stockGrip = renderer.scene.getObjectByName("keyboard-right-grip");
+  const frontGrip = renderer.scene.getObjectByName("keyboard-left-grip");
   const supportLocal = () =>
     stockGrip.worldToLocal(frontGrip.getWorldPosition(new THREE.Vector3()));
   const initialSupport = supportLocal();

@@ -32,7 +32,7 @@ test("el nivel se elige antes de jugar y se mantiene al reiniciar", () => {
 });
 
 test("al terminar se puede elegir otro nivel para la siguiente partida", () => {
-  const game = new ClayGame({ ...ARCADE, rounds: [ARCADE.rounds[0]] });
+  const game = new ClayGame({ ...ARCADE, rounds: [{ ...ARCADE.rounds[0], tandas: 1 }] });
   begin(game);
   game.resolvePlate(false);
   game.resolvePlate(false);
@@ -99,26 +99,27 @@ test("los platos que caen no puntúan y las tandas no rellenan cartuchos", () =>
   game.reload();
   game.tick(SHOTGUN.reloadSeconds);
   begin(game);
-  assert.equal(game.roundIndex, 1);
+  assert.equal(game.roundIndex, 0);
 });
-test("cinco rondas progresivas terminan tras cinco parejas: máximo quince puntos sin ovnis", () => {
+test("cinco dificultades progresivas terminan tras diez parejas: máximo treinta puntos sin ovnis", () => {
   const game = new ClayGame();
-  for (let i = 0; i < 5; i++) {
+  assert.equal(game.totalTandas, 10);
+  for (let i = 0; i < 10; i++) {
     begin(game);
-    assert.equal(game.roundIndex, i);
+    assert.equal(game.roundIndex, Math.floor(i / 2));
     shot(game, 1);
     shot(game, 1);
     assert.equal(game.completedTandas, i + 1);
-    assert.equal(game.phase, i === 4 ? "finished" : "between");
-    if (i < 4) {
+    assert.equal(game.phase, i === 9 ? "finished" : "between");
+    if (i < 9) {
       assert.equal(game.reload(), true);
       game.tick(SHOTGUN.reloadSeconds);
     }
   }
-  assert.equal(game.hits, 10);
-  assert.equal(game.score, 15);
-  assert.equal(game.shots, 10);
-  assert.equal(game.perfectDoubles, 5);
+  assert.equal(game.hits, 20);
+  assert.equal(game.score, 30);
+  assert.equal(game.shots, 20);
+  assert.equal(game.perfectDoubles, 10);
   assert.equal(game.fire().fired, false);
   assert.equal(game.tick(100), 0);
 });
