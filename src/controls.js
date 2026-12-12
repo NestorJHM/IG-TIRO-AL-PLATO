@@ -229,7 +229,8 @@ export function createControls({
         Boolean(session.helpVisible),
       );
     },
-    updateSelection() {
+    updateSelection(viewCamera) {
+      handSelection.layout(viewCamera);
       const session = getSession();
       handSelection.setVisible(
         renderer.xr.isPresenting && Boolean(session.handSelectionVisible) && !session.helpVisible,

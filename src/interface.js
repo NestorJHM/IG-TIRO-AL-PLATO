@@ -32,6 +32,10 @@ export function createInterface({ game, session, renderer, actions }) {
 
   el("player-input").value = ARCADE.defaultPlayer;
   el("player-input").maxLength = ARCADE.nameMaxLength;
+  el("level-select").value = game.level.id;
+  el("level-select").addEventListener("change", () =>
+    actions.selectLevel(el("level-select").value),
+  );
   el("desktop-entry").addEventListener("click", actions.enterDesktop);
   el("desktop-menu").addEventListener("click", actions.leaveDesktop);
   el("desktop-help-toggle").addEventListener("click", actions.toggleHelp);
@@ -64,16 +68,21 @@ export function createInterface({ game, session, renderer, actions }) {
       el("desktop-hand-menu").hidden = !desktop || !session.choosingHand || session.helpVisible;
       el("desktop-help").hidden = !desktop || !session.helpVisible;
       el("desktop-hud").hidden = !desktop || session.helpVisible || session.choosingHand;
+      el("desktop-scoreboard").hidden = !desktop || session.helpVisible || session.choosingHand;
       el("player-input").disabled = !game.newPlayer;
+      el("level-select").disabled = !game.newPlayer;
+      el("level-select").value = game.level.id;
       el("keyboard-vr").checked = keyboardEnabled;
+      setText("desktop-score", String(game.score).padStart(5, "0"));
       setText(
-        "desktop-score",
-        `RONDA ${game.roundIndex + 1}/${game.roundCount} · ${game.score} PUNTOS`,
+        "desktop-round",
+        `${game.level.name.toUpperCase()} · TANDA ${game.launchedTandas}/${game.totalTandas}`,
       );
       const ammoText =
         game.reloadRemaining > 0
-          ? `RECARGANDO… ${game.reloadRemaining.toFixed(1)} s`
-          : `CARTUCHOS ${game.ammo}/${SHOTGUN.capacity}`;
+          ? `${game.reloadRemaining.toFixed(1)} s`
+          : `${game.ammo} / ${SHOTGUN.capacity}`;
+      setText("desktop-ammo-label", game.reloadRemaining > 0 ? "RECARGANDO" : "CARTUCHOS");
       setText("desktop-ammo", ammoText);
       setText("desktop-status", getTandaMessage(game));
       setText("desktop-feedback", message);

@@ -1,63 +1,87 @@
 import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
 import { CONTROLS, HUD, SHOTGUN, VR_HELP } from "./config.js";
 import { getVRInstruction } from "./messages.js";
+import { getViewBounds } from "./view-layout.js";
+import { drawRetroText, wrapText } from "./retro-text.js";
 
-export function createVRPanels(camera) {
-  const hudCanvas = document.createElement("canvas");
-  hudCanvas.width = HUD.width;
-  hudCanvas.height = HUD.height;
-  const hudContext = hudCanvas.getContext("2d");
-  const hudTexture = new THREE.CanvasTexture(hudCanvas);
-  const hudMaterial = new THREE.MeshBasicMaterial({
-    map: hudTexture,
-    transparent: true,
-    depthTest: false,
-    depthWrite: false,
-    fog: false,
-  });
-  let previousHUD = "";
-  const hud = new THREE.Mesh(new THREE.PlaneGeometry(HUD.worldWidth, HUD.worldHeight), hudMaterial);
-  hud.name = "player-status";
-  hud.renderOrder = HUD.renderOrder;
-  hud.visible = false;
-  camera.add(hud);
-  const helpCanvas = document.createElement("canvas");
-  helpCanvas.width = VR_HELP.width;
-  helpCanvas.height = VR_HELP.height;
-  const helpContext = helpCanvas.getContext("2d");
-  const helpTexture = new THREE.CanvasTexture(helpCanvas);
-  const helpPanel = new THREE.Mesh(
-    new THREE.PlaneGeometry(VR_HELP.worldWidth, VR_HELP.worldHeight),
+function createPanel(camera, name, options) {
+  const canvas = document.createElement("canvas");
+  canvas.width = options.width;
+  canvas.height = options.height;
+  const context = canvas.getContext("2d");
+  const texture = new THREE.CanvasTexture(canvas);
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(options.worldWidth, options.worldHeight),
     new THREE.MeshBasicMaterial({
-      map: helpTexture,
+      map: texture,
       transparent: true,
       depthTest: false,
       depthWrite: false,
       fog: false,
     }),
   );
-  helpPanel.name = "vr-instructions";
+  mesh.name = name;
+  mesh.renderOrder = HUD.renderOrder;
+  mesh.visible = false;
+  camera.add(mesh);
+  return { context, texture, mesh };
+}
+
+export function createVRPanels(camera) {
+  const {
+    context: hudContext,
+    texture: hudTexture,
+    mesh: hud,
+  } = createPanel(camera, "player-status", HUD);
+  const {
+    context: scoreContext,
+    texture: scoreTexture,
+    mesh: score,
+  } = createPanel(camera, "player-score", {
+    width: HUD.scoreWidth,
+    height: HUD.scoreHeight,
+    worldWidth: HUD.scoreWorldWidth,
+    worldHeight: HUD.scoreWorldHeight,
+  });
+  const {
+    context: helpContext,
+    texture: helpTexture,
+    mesh: helpPanel,
+  } = createPanel(camera, "vr-instructions", VR_HELP);
   helpPanel.position.copy(VR_HELP.position);
   helpPanel.renderOrder = VR_HELP.renderOrder;
-  helpPanel.visible = false;
-  camera.add(helpPanel);
-  let previousHelp = "";
-  function anchorHUD(viewCamera) {
-    const views = viewCamera.cameras?.length ? viewCamera.cameras : [viewCamera];
-    // Usa el área común de ambos ojos para mantener el panel dentro del visor.
-    const left = Math.max(
-      ...views.map((view) => {
-        const projection = view.projectionMatrix.elements;
-        return (HUD.distance * (-1 + projection[8])) / projection[0];
-      }),
+  let previousHUD = "",
+    previousScore = "",
+    previousHelp = "";
+
+  function layoutPanels(viewCamera) {
+    const bounds = getViewBounds(viewCamera, HUD.distance);
+    const portrait = bounds.width < bounds.height;
+    let width = bounds.width * (portrait ? 0.92 : HUD.viewportWidth);
+    let height = (width * HUD.height) / HUD.width;
+    const limit = bounds.height * HUD.maxViewportHeight;
+    if (height > limit) {
+      width *= limit / height;
+      height = limit;
+    }
+    hud.scale.set(width / HUD.worldWidth, height / HUD.worldHeight, 1);
+    hud.position.set(bounds.left + width / 2, bounds.bottom + height / 2, -HUD.distance);
+    const scoreWidth = bounds.width * (portrait ? 0.72 : HUD.scoreViewportWidth);
+    const scoreHeight = (scoreWidth * HUD.scoreHeight) / HUD.scoreWidth;
+    score.scale.set(scoreWidth / HUD.scoreWorldWidth, scoreHeight / HUD.scoreWorldHeight, 1);
+    score.position.set(
+      bounds.right - scoreWidth / 2,
+      bounds.bottom + scoreHeight / 2 + (portrait ? height + bounds.height * 0.02 : 0),
+      -HUD.distance,
     );
-    const bottom = Math.max(
-      ...views.map((view) => {
-        const projection = view.projectionMatrix.elements;
-        return (HUD.distance * (-1 + projection[9])) / projection[5];
-      }),
+    const helpBounds = getViewBounds(viewCamera, -VR_HELP.position.z);
+    const helpScale = Math.min(
+      (helpBounds.width * 0.76) / VR_HELP.worldWidth,
+      (helpBounds.height * 0.86) / VR_HELP.worldHeight,
     );
-    hud.position.set(left + HUD.worldWidth / 2, bottom + HUD.worldHeight / 2, -HUD.distance);
+    helpPanel.scale.setScalar(helpScale);
+    helpPanel.position.x = (helpBounds.left + helpBounds.right) / 2;
+    helpPanel.position.y = (helpBounds.bottom + helpBounds.top) / 2;
   }
   function updateHelp(status, session, keyboardEnabled) {
     const controls = keyboardEnabled
@@ -116,41 +140,86 @@ export function createVRPanels(camera) {
     );
     helpTexture.needsUpdate = true;
   }
-  function updateHUD(status, session, context) {
-    const line = getVRInstruction(status, session, context);
-    const key = `${status.roundIndex}|${status.ammo}|${status.score}|${line}|${context.keyboardEnabled}`;
+
+  function updateHUD(game, session, context) {
+    const line = getVRInstruction(game, session, context);
+    const key = `${game.ammo}|${line}`;
     if (key === previousHUD) return;
     previousHUD = key;
     hudContext.clearRect(0, 0, HUD.width, HUD.height);
     hudContext.fillStyle = HUD.background;
     hudContext.fillRect(0, 0, HUD.width, HUD.height);
     hudContext.textAlign = "center";
-    hudContext.fillStyle = HUD.muted;
-    hudContext.font = `bold ${HUD.headingSize}px ${HUD.fontFamily}`;
-    hudContext.fillText(
-      `${context.keyboardEnabled ? "TECLADO · " : ""}RONDA ${status.roundIndex + 1}/${status.roundCount} · ${status.score} PUNTOS`,
+    drawRetroText(
+      hudContext,
+      "CARTUCHOS",
       HUD.width / 2,
       HUD.headingY,
+      HUD.headingSize,
+      HUD.foreground,
     );
-    hudContext.fillStyle = status.ammo ? HUD.ammoColor : HUD.emptyColor;
-    hudContext.font = `bold ${HUD.ammoSize}px ${HUD.fontFamily}`;
-    hudContext.fillText(`CARTUCHOS ${status.ammo}/${SHOTGUN.capacity}`, HUD.width / 2, HUD.ammoY);
-    hudContext.fillStyle = HUD.foreground;
-    hudContext.font = `${HUD.instructionSize}px ${HUD.fontFamily}`;
-    hudContext.fillText(line, HUD.width / 2, HUD.instructionY);
+    drawRetroText(
+      hudContext,
+      `${game.ammo} / ${SHOTGUN.capacity}`,
+      HUD.width / 2,
+      HUD.ammoY,
+      HUD.ammoSize,
+      game.ammo ? HUD.ammoColor : HUD.emptyColor,
+    );
+    wrapText(line, 30)
+      .slice(0, 2)
+      .forEach((text, index) => {
+        drawRetroText(
+          hudContext,
+          text,
+          HUD.width / 2,
+          HUD.instructionY + index * HUD.instructionLineHeight,
+          HUD.instructionSize,
+          HUD.foreground,
+        );
+      });
     hudTexture.needsUpdate = true;
+  }
+
+  function updateScore(game) {
+    const key = `${game.score}|${game.launchedTandas}|${game.level.id}`;
+    if (key === previousScore) return;
+    previousScore = key;
+    // Solo se dibujan las letras: el paisaje queda visible detrás de la puntuación.
+    scoreContext.clearRect(0, 0, HUD.scoreWidth, HUD.scoreHeight);
+    scoreContext.textAlign = "center";
+    drawRetroText(scoreContext, "PUNTOS", HUD.scoreWidth / 2, 72, 64, HUD.foreground);
+    drawRetroText(
+      scoreContext,
+      String(game.score).padStart(5, "0"),
+      HUD.scoreWidth / 2,
+      228,
+      160,
+      HUD.scoreColor,
+    );
+    drawRetroText(
+      scoreContext,
+      `${game.level.name.toUpperCase()} · TANDA ${game.launchedTandas}/${game.totalTandas}`,
+      HUD.scoreWidth / 2,
+      300,
+      38,
+      HUD.foreground,
+    );
+    scoreTexture.needsUpdate = true;
   }
 
   return {
     hide() {
-      hud.visible = helpPanel.visible = false;
+      hud.visible = score.visible = helpPanel.visible = false;
     },
     update(game, session, context) {
-      hud.visible = context.inVR && !session.helpVisible && !session.handSelectionVisible;
+      hud.visible = score.visible =
+        context.inVR && !session.helpVisible && !session.handSelectionVisible;
       helpPanel.visible = context.inVR && Boolean(session.helpVisible);
       if (!context.inVR) return;
-      anchorHUD(context.viewCamera);
+      layoutPanels(context.viewCamera);
       updateHUD(game, session, context);
+      updateScore(game);
       if (helpPanel.visible) updateHelp(game, session, context.keyboardEnabled);
     },
   };

@@ -28,12 +28,46 @@ try {
   const THREE = await load("three.js");
   const { ClayGame } = await load("game.js");
   const { createPlate } = await load("models.js");
+  const { createPlateField } = await load("plates.js");
   const { createShooting } = await load("shooting.js");
   const { createBonus } = await load("bonus.js");
-  const { AIM_ALIGNMENT, ARCADE, GUN_MODEL, GUN_VIEW, KEYBOARD_VR, PLAYER, PLAYER_POSITION, UFO } =
-    await load("config.js");
+  const {
+    AIM_ALIGNMENT,
+    ARCADE,
+    GUN_MODEL,
+    GUN_VIEW,
+    KEYBOARD_VR,
+    LEVELS,
+    PLAYER,
+    PLAYER_POSITION,
+    UFO,
+  } = await load("config.js");
   const { GunViewPose } = await load("gun-view.js");
   const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, `${a} != ${b}`);
+  // La geometría y los impactos usan el mismo tamaño, también al salir de la máquina.
+  for (const level of LEVELS) {
+    const levelScene = new THREE.Scene();
+    const field = createPlateField({ scene: levelScene, onMiss() {}, onSplash() {} });
+    field.schedule(1, ARCADE.rounds[0], level.plateDiameter);
+    field.update(0);
+    const plate = field.targets[0];
+    plate.rotation.set(0, 0, 0);
+    const size = new THREE.Box3().setFromObject(plate).getSize(new THREE.Vector3());
+    assert.ok(Math.abs(size.x - level.plateDiameter) < 1e-6, level.name);
+    assert.ok(Math.abs(size.z - level.plateDiameter) < 1e-6, level.name);
+    const center = plate.getWorldPosition(new THREE.Vector3());
+    const ray = new THREE.Raycaster(
+      center.clone().add(new THREE.Vector3(0, 2, 0)),
+      new THREE.Vector3(0, -1, 0),
+    );
+    assert.ok(ray.intersectObject(plate, true).length > 0, "El centro del plato recibe impactos");
+    ray.ray.origin.x += level.plateDiameter * 0.6;
+    assert.equal(
+      ray.intersectObject(plate, true).length,
+      0,
+      "Fuera del tamaño visible no hay impactos",
+    );
+  }
   const crosshair = { dataset: {}, style: {}, hidden: false };
   const keyboard = new Map(),
     listeners = new Map();

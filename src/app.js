@@ -58,6 +58,9 @@ export function createGameApp({ scene, camera, renderer, resetCamera, updateHead
       toggleHelp,
       setHelp,
       chooseHand,
+      selectLevel: (id) => {
+        if (game.selectLevel(id)) refreshUI();
+      },
       setKeyboardSimulation: shooting.setKeyboardSimulation,
     },
   });
@@ -211,7 +214,7 @@ export function createGameApp({ scene, camera, renderer, resetCamera, updateHead
     }
     if (wave) {
       shooting.beginTanda();
-      plates.schedule(wave, game.difficulty);
+      plates.schedule(wave, game.difficulty, game.level.plateDiameter);
       message = `¡Tanda ${game.launchedTandas}: ${wave} platos!`;
     }
     plates.update(delta);

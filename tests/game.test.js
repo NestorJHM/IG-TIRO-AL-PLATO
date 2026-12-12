@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ClayGame } from "../src/game.js";
-import { ARCADE, SHOTGUN } from "../src/config.js";
+import { ARCADE, LEVELS, SHOTGUN } from "../src/config.js";
 function begin(game) {
   assert.equal(game.advance(), true);
   assert.equal(game.tick(ARCADE.countdownSeconds), 2);
@@ -11,6 +11,36 @@ function shot(game, hits) {
   for (let i = 0; i < hits; i++) game.resolvePlate(true);
   game.tick(SHOTGUN.cooldown);
 }
+
+test("el nivel se elige antes de jugar y se mantiene al reiniciar", () => {
+  const game = new ClayGame();
+  assert.equal(game.level.id, "beginner");
+  for (const level of LEVELS) {
+    assert.equal(game.selectLevel(level.id), true);
+    assert.equal(game.level, level);
+  }
+  assert.equal(game.selectLevel("inexistente"), false);
+  assert.equal(game.level.id, "pro");
+  begin(game);
+  assert.equal(game.selectLevel("beginner"), false, "No cambia durante la partida");
+  game.resolvePlate(false);
+  game.resolvePlate(false);
+  assert.equal(game.selectLevel("intermediate"), false, "Tampoco cambia entre tandas");
+  game.reset("Ana");
+  assert.equal(game.level.id, "pro");
+  assert.equal(game.selectLevel("intermediate"), true);
+});
+
+test("al terminar se puede elegir otro nivel para la siguiente partida", () => {
+  const game = new ClayGame({ ...ARCADE, rounds: [ARCADE.rounds[0]] });
+  begin(game);
+  game.resolvePlate(false);
+  game.resolvePlate(false);
+  assert.equal(game.phase, "finished");
+  assert.equal(game.selectLevel("pro"), true);
+  begin(game);
+  assert.equal(game.level.id, "pro");
+});
 
 test("espera a empezar y cada tanda lanza dos platos una sola vez", () => {
   const game = new ClayGame();

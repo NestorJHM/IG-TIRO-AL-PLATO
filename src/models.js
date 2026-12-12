@@ -2,7 +2,7 @@ import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
 import { CLAY_MODEL as CLAY, GUN_MODEL as GUN } from "./config.js";
 
 let plateTemplate;
-export function createPlate() {
+export function createPlate(diameter = CLAY.diameter) {
   if (!plateTemplate) {
     plateTemplate = new THREE.Group();
     const clay = new THREE.MeshPhongMaterial({
@@ -53,7 +53,9 @@ export function createPlate() {
       plateTemplate.add(rib);
     }
   }
-  return plateTemplate.clone(true);
+  const plate = plateTemplate.clone(true);
+  plate.scale.setScalar(diameter / CLAY.diameter);
+  return plate;
 }
 
 export function createShotgun() {

@@ -126,7 +126,7 @@
         if (!session.helpVisible) {
           if (game.tick(delta)) {
             for (const x of [-1.4, 1.4]) {
-              const target = createPlate();
+              const target = createPlate(game.level.plateDiameter);
               target.position
                 .copy(PLAYER_POSITION)
                 .add(new THREE.Vector3(x, PLAYER.eyeHeight, -20));

@@ -181,6 +181,10 @@ try {
   assert.equal(el("welcome").hidden, false);
   assert.equal(renderer.domElement.hidden, true);
   assert.equal(el("vr-entry").children.length, 1);
+  assert.equal(el("level-select").value, "beginner");
+  el("level-select").value = "pro";
+  el("level-select").emit("change");
+  assert.equal(game.level.id, "pro", "El selector de inicio configura la partida");
   frame(30);
   key(CONTROLS.start);
   key(CONTROLS.reload);
@@ -208,6 +212,16 @@ try {
     Math.abs(hudCorner.x + 1) < 1e-8 && Math.abs(hudCorner.y + 1) < 1e-8,
     "El cuadro de cartuchos toca el borde inferior izquierdo",
   );
+  const score = renderer.scene.getObjectByName("player-score");
+  const scoreCorner = score
+    .localToWorld(new THREE.Vector3(HUD.scoreWorldWidth / 2, -HUD.scoreWorldHeight / 2, 0))
+    .project(renderer.camera);
+  assert.ok(
+    Math.abs(scoreCorner.x - 1) < 1e-8 && Math.abs(scoreCorner.y + 1) < 1e-8,
+    "La puntuación ocupa la esquina inferior derecha",
+  );
+  assert.equal(score.material.transparent, true);
+  assert.equal(score.visible, true);
   for (const [i, handedness] of [
     [0, "left"],
     [1, "right"],
@@ -230,6 +244,30 @@ try {
   key(CONTROLS.start);
   frame(0);
   assert.equal(game.launchedTandas, 0, "S no salta la elección");
+  const checkChoiceSize = () => {
+    renderer.scene.updateMatrixWorld(true);
+    const corners = ["left", "right"].flatMap((side) => {
+      const card = renderer.scene.getObjectByName(`hand-choice-${side}`);
+      return [-0.5, 0.5].flatMap((x) =>
+        [-0.5, 0.5].map((y) =>
+          card.localToWorld(new THREE.Vector3(x, y, 0)).project(renderer.camera),
+        ),
+      );
+    });
+    for (const axis of ["x", "y"]) {
+      const span =
+        Math.max(...corners.map((p) => p[axis])) - Math.min(...corners.map((p) => p[axis]));
+      assert.ok(Math.abs(span - 1.2) < 1e-8, `Ambos cuadros ocupan el 60 % del eje ${axis}`);
+    }
+  };
+  checkChoiceSize();
+  renderer.camera.aspect = 390 / 844;
+  renderer.camera.updateProjectionMatrix();
+  frame(0);
+  checkChoiceSize();
+  renderer.camera.aspect = 1280 / 720;
+  renderer.camera.updateProjectionMatrix();
+  frame(0);
 
   const choose = (side) => {
     frame(0);
@@ -252,6 +290,8 @@ try {
   hand(1, "selectstart");
   assert.equal(game.phase, "countdown");
   assert.equal(game.launchedTandas, 1);
+  assert.equal(el("level-select").disabled, true);
+  assert.equal(game.selectLevel("beginner"), false);
   assert.equal(game.ammo, SHOTGUN.capacity);
   frame(0.5);
   const beforeHelp = game.countdown;
@@ -278,6 +318,8 @@ try {
   frame(pausedCountdown + 0.01);
   assert.equal(game.phase, "playing");
   assert.equal(game.remaining, game.roundSize);
+  const proPlate = renderer.scene.children.find((object) => object.userData.kind === "plate");
+  assert.ok(Math.abs(proPlate.scale.x - 0.22) < 1e-8, "El nivel Pro llega al plato que se lanza");
   grab();
   hand(1, "selectstart");
   assert.equal(game.ammo, SHOTGUN.capacity - 1);

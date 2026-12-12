@@ -437,7 +437,8 @@ export function createShooting({
         adaptiveAim.resetMotion();
         lastInVR = inVR;
       }
-      controls.updateSelection();
+      const viewCamera = inVR ? renderer.xr.getCamera?.(camera) || camera : camera;
+      controls.updateSelection(viewCamera);
       if (inVR) {
         updateVRPose(delta);
       } else if (desktop()) {
@@ -454,7 +455,7 @@ export function createShooting({
         inVR,
         rig,
         pair: controls.getHandPair(),
-        viewCamera: inVR ? renderer.xr.getCamera?.(camera) || camera : camera,
+        viewCamera,
         keyboardEnabled: controls.keyboardEnabled,
         bonusActive: getBonusActive(),
       });

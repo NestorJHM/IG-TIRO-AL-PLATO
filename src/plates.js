@@ -8,7 +8,7 @@ export function createPlateField({ scene, onMiss, onSplash }) {
   const pendingLaunches = [];
   const launcherPivot = createLauncher(scene);
 
-  function schedule(count, difficulty) {
+  function schedule(count, difficulty, diameter) {
     for (let i = 0; i < count; i++) {
       const launch = sampleLaunch(difficulty);
       // Cada plato ocupa una parte distinta del abanico de lanzamiento.
@@ -16,7 +16,7 @@ export function createPlateField({ scene, onMiss, onSplash }) {
         difficulty.minAngleDegrees +
           ((i + Math.random()) / count) * (difficulty.maxAngleDegrees - difficulty.minAngleDegrees),
       );
-      pendingLaunches.push({ ...launch, delay: i * FLIGHT.staggerSeconds });
+      pendingLaunches.push({ ...launch, diameter, delay: i * FLIGHT.staggerSeconds });
     }
   }
 
@@ -54,11 +54,11 @@ export function createPlateField({ scene, onMiss, onSplash }) {
       flight.mesh.rotation.y = flight.elapsed * FLIGHT.plateSpin;
     }
   }
-  function launchPlate({ angle, speed }) {
+  function launchPlate({ angle, speed, diameter }) {
     launcherPivot.rotation.x = angle - Math.PI / 2;
     launcherPivot.updateWorldMatrix(true, false);
     const origin = launcherPivot.localToWorld(new THREE.Vector3(0, FLIGHT.muzzleOffset, 0));
-    const mesh = createPlate();
+    const mesh = createPlate(diameter);
     mesh.userData.kind = "plate";
     mesh.position.copy(origin);
     mesh.rotation.x = FLIGHT.plateTilt;

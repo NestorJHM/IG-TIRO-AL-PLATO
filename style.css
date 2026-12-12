@@ -6,6 +6,8 @@
   --text: #f0f3f2;
   --muted: #c1cfcd;
   --accent: #e8ba65;
+  --retro-yellow: #ffe45e;
+  --retro-font: "Courier New", monospace;
 }
 * {
   box-sizing: border-box;
@@ -52,7 +54,8 @@ h2 {
   font-size: 15px;
   font-weight: 600;
 }
-#player-input {
+#player-input,
+#level-select {
   width: 100%;
   padding: 12px;
   border: 1px solid var(--line);
@@ -61,11 +64,13 @@ h2 {
   color: var(--text);
   font: inherit;
 }
-#player-input:focus {
+#player-input:focus,
+#level-select:focus {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-#player-input:disabled {
+#player-input:disabled,
+#level-select:disabled {
   opacity: 0.65;
 }
 .primary-button,
@@ -120,38 +125,64 @@ button:focus-visible {
   font: 600 12px system-ui;
   cursor: pointer;
 }
-.desktop-hud {
+.desktop-readouts {
   position: fixed;
   z-index: 1;
   bottom: 0;
   left: 0;
-  width: min(320px, 48vw);
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: 0 6px 0 0;
-  background: var(--page);
-  text-align: center;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
   pointer-events: none;
 }
-.desktop-hud p {
-  margin: 2px 0;
-  font-size: 12px;
-  line-height: 1.4;
-}
-#desktop-score {
-  color: var(--muted);
+.desktop-hud {
+  width: 36vw;
+  padding: 14px 18px;
+  border: 2px solid var(--retro-yellow);
+  background: #0a1414d1;
+  text-align: center;
+  pointer-events: none;
+  font-family: var(--retro-font);
   font-weight: 700;
-  font-size: 11px;
+  text-shadow: 2px 2px #000;
+}
+.desktop-hud > span {
+  font-size: clamp(18px, 2vw, 28px);
+}
+.desktop-hud p {
+  margin: 4px 0;
+  font-size: clamp(14px, 1.4vw, 20px);
+  line-height: 1.4;
 }
 #desktop-ammo {
   display: block;
-  margin: 4px 0;
-  color: var(--accent);
-  font-size: 20px;
+  margin: 6px 0;
+  color: var(--retro-yellow);
+  font-size: clamp(40px, 5vw, 76px);
+  line-height: 1;
 }
 #desktop-feedback {
-  color: var(--muted);
-  font-size: 11px;
+  color: var(--text);
+}
+.desktop-scoreboard {
+  width: 28vw;
+  padding: 14px;
+  display: grid;
+  gap: 6px;
+  background: transparent;
+  text-align: center;
+  pointer-events: none;
+  font: 700 clamp(18px, 2vw, 28px) var(--retro-font);
+  text-shadow: 3px 3px #000;
+}
+#desktop-score {
+  color: var(--retro-yellow);
+  font-size: clamp(40px, 5vw, 76px);
+  line-height: 1;
+}
+#desktop-round {
+  font-size: clamp(13px, 1.25vw, 18px);
 }
 .desktop-overlay {
   position: fixed;
@@ -183,30 +214,39 @@ button:focus-visible {
 .desktop-hand-choices {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 18px;
-  margin-top: 24px;
+  gap: 2vw;
+  width: 60vw;
+  height: 60vh;
 }
 .desktop-hand-choices button {
-  min-height: 130px;
-  padding: 20px 12px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--card);
+  min-width: 0;
+  padding: 16px 8px;
+  border: 3px solid var(--retro-yellow);
+  background: #101d20;
   color: var(--text);
+  font-family: var(--retro-font);
   cursor: pointer;
 }
 .desktop-hand-choices button:hover {
-  border-color: var(--accent);
+  background: #243c3f;
 }
 .desktop-hand-choices strong {
   display: block;
-  font-size: 28px;
-  color: var(--accent);
+  font-size: clamp(24px, 4vw, 64px);
+  color: var(--retro-yellow);
 }
 .desktop-hand-choices span {
   display: block;
   margin-top: 12px;
-  font-size: 13px;
+  font-size: clamp(14px, 1.8vw, 28px);
+}
+#desktop-hand-menu .desktop-panel {
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font-family: var(--retro-font);
 }
 .desktop-panel dl {
   display: grid;
@@ -272,10 +312,23 @@ th {
     padding: 8px;
     font-size: 11px;
   }
-  .desktop-hud {
-    padding: 8px;
+}
+@media (orientation: portrait) {
+  .desktop-readouts {
+    flex-direction: column-reverse;
+    gap: 12px;
   }
-  #desktop-ammo {
-    font-size: 16px;
+  .desktop-hand-choices {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 2vh;
+  }
+  .desktop-hud {
+    align-self: flex-start;
+    width: 92vw;
+    padding: 12px;
+  }
+  .desktop-scoreboard {
+    width: 72vw;
   }
 }

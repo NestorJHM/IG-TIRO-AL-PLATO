@@ -26,6 +26,8 @@ Al sujetar la escopeta por primera vez, su postura se calibra desde el hombro pa
 
 ## Partida
 
+Elige el nivel en la bienvenida antes de empezar: **Principiante** usa platos de 66 cm de diámetro, **Intermedio** de 33 cm y **Pro** de 11 cm, la medida de un [plato de competición ISSF](https://www.issf-sports.org/issf/championships). El tamaño visible también determina los impactos. El nivel se mantiene durante toda la partida.
+
 Cada jugador juega **cinco tandas de dos platos**, una por cada ronda de dificultad: diez platos en total. Las velocidades y el abanico de elevaciones progresan por ronda. Hay dos cartuchos; se recarga manualmente antes de preparar otra tanda.
 
 - Un plato: 1 punto.
@@ -34,6 +36,8 @@ Cada jugador juega **cinco tandas de dos platos**, una por cada ronda de dificul
 - Ovni: 5 puntos adicionales. Solo se puede cobrar una vez por aparición. No cuenta como plato ni como tanda.
 
 Los resultados por jugador se conservan en la bienvenida durante la sesión de la página.
+
+Los cuadros de diestro y zurdo ocupan juntos el 60 % del ancho y del alto de la vista, tanto en escritorio como en VR. Los cartuchos aparecen grandes en la esquina inferior izquierda. La puntuación se muestra abajo a la derecha, en amarillo y con fondo transparente; los paneles usan tipografía retro. En pantallas verticales, la puntuación se coloca encima de los cartuchos para evitar que se superpongan.
 
 ## Controles
 
@@ -81,6 +85,7 @@ Los parámetros ajustables están en **src/config.js**:
 | Constante | Parámetros |
 | --- | --- |
 | `ARCADE` | Jugador inicial, tandas por ronda, platos por tanda, puntuación, dificultad y tiempo de preparación |
+| `LEVELS` | Niveles disponibles y diámetro del plato en metros |
 | `SHOTGUN` | Cartuchos, recarga, dispersión, perdigones, retroceso y efectos |
 | `AIM` | Encogimiento por movimiento, crecimiento por acierto, límites y congelación tras fallo |
 | `CONTROLS` | Teclas y sus etiquetas |
@@ -95,7 +100,7 @@ Los parámetros ajustables están en **src/config.js**:
 | `FLIGHT`, `MACHINE`, `LAKE` | Física, máquina y superficie de caída |
 | `CLAY_MODEL`, `GUN_MODEL` | Perfiles, relieves, dimensiones y materiales de los modelos |
 | `GUN_VIEW`, `VIRTUAL_HANDS` | Posición desde el hombro, separación de la cámara, agarres, dedos, antebrazos y colores |
-| `HUD`, `VR_HELP`, `VISUAL`, `SCENERY` | Panel inferior izquierdo, ayuda inmersiva, iluminación, sol, agua, vegetación y paisaje |
+| `HUD`, `VR_HELP`, `VISUAL`, `SCENERY` | Cartuchos, puntuación, ayuda inmersiva, iluminación, sol, agua, vegetación y paisaje |
 
 El número de rondas se deriva del array `ARCADE.rounds`. Cada entrada tiene `tandas: 1`; cambiarlo a `5` en las cinco entradas produciría 25 tandas de dos platos, sin cambiar la lógica del juego.
 

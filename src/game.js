@@ -1,4 +1,4 @@
-import { ARCADE, SHOTGUN } from "./config.js";
+import { ARCADE, LEVELS, SHOTGUN } from "./config.js";
 export { SHOTGUN } from "./config.js";
 
 export class ClayGame {
@@ -6,10 +6,18 @@ export class ClayGame {
     this.options = options;
     this.weapon = weapon;
     this.playerName = options.defaultPlayer;
+    this.level = LEVELS[0];
     this.reset();
   }
   get roundCount() {
     return this.options.rounds.length;
+  }
+  selectLevel(id) {
+    if (!this.newPlayer) return false;
+    const level = LEVELS.find((entry) => entry.id === id);
+    if (!level) return false;
+    this.level = level;
+    return true;
   }
   get totalTandas() {
     return this.options.rounds.reduce((sum, round) => sum + round.tandas, 0);

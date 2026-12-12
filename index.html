@@ -12,6 +12,12 @@
       <section class="entry-card" aria-label="Acceso al juego">
         <label for="player-input">Jugador</label>
         <input id="player-input" name="jugador" autocomplete="nickname" />
+        <label for="level-select">Nivel</label>
+        <select id="level-select" name="nivel">
+          <option value="beginner">Principiante</option>
+          <option value="intermediate">Intermedio</option>
+          <option value="pro">Pro</option>
+        </select>
         <button id="desktop-entry" class="primary-button">Jugar sin VR</button>
         <div id="vr-entry" aria-label="Acceso a realidad virtual"></div>
       </section>
@@ -38,17 +44,22 @@
         <button id="desktop-menu">Menú · Esc</button>
         <button id="desktop-help-toggle">Ayuda · TAB</button>
       </nav>
-      <section id="desktop-hud" class="desktop-hud" aria-label="Estado de la partida">
-        <p id="desktop-score"></p>
-        <strong id="desktop-ammo"></strong>
-        <p id="desktop-status"></p>
-        <p id="desktop-feedback"></p>
-      </section>
+      <div class="desktop-readouts">
+        <section id="desktop-hud" class="desktop-hud" aria-label="Estado de la partida">
+          <span id="desktop-ammo-label">CARTUCHOS</span>
+          <strong id="desktop-ammo"></strong>
+          <p id="desktop-status"></p>
+          <p id="desktop-feedback"></p>
+        </section>
+        <section id="desktop-scoreboard" class="desktop-scoreboard" aria-label="Puntuación">
+          <span>PUNTOS</span>
+          <strong id="desktop-score"></strong>
+          <span id="desktop-round"></span>
+        </section>
+      </div>
       <div id="desktop-hand-menu" class="desktop-overlay" hidden>
         <section class="desktop-panel" aria-labelledby="desktop-hand-title">
-          <p class="eyebrow">ANTES DE LA PRIMERA TANDA</p>
           <h2 id="desktop-hand-title">Elige tu lado</h2>
-          <p>La escopeta se apoyará en el hombro que elijas.</p>
           <div class="desktop-hand-choices">
             <button id="desktop-left"><strong>ZURDO</strong><span>Hombro izquierdo</span></button>
             <button id="desktop-right"><strong>DIESTRO</strong><span>Hombro derecho</span></button>

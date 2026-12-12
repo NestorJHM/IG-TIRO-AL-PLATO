@@ -1,5 +1,7 @@
 import * as THREE from "https://unpkg.com/three@0.126.0/build/three.module.js";
 import { HAND_SELECTION as C } from "./config.js";
+import { getViewBounds } from "./view-layout.js";
+import { RETRO_FONT } from "./retro-text.js";
 
 export function createHandSelection(camera) {
   const group = new THREE.Group();
@@ -12,7 +14,7 @@ export function createHandSelection(camera) {
   const raycaster = new THREE.Raycaster();
   const rotation = new THREE.Quaternion();
   const forward = new THREE.Vector3(0, 0, -1);
-  for (const [index, choice] of C.choices.entries()) {
+  for (const choice of C.choices) {
     const canvas = document.createElement("canvas");
     canvas.width = C.textureWidth;
     canvas.height = C.textureHeight;
@@ -21,10 +23,10 @@ export function createHandSelection(camera) {
     ctx.fillRect(0, 0, C.textureWidth, C.textureHeight);
     ctx.textAlign = "center";
     ctx.fillStyle = C.labelColor;
-    ctx.font = `bold ${C.labelSize}px system-ui`;
+    ctx.font = `bold ${C.labelSize}px ${RETRO_FONT}`;
     ctx.fillText(choice.label, C.textureWidth / 2, C.labelY, C.textureWidth - C.padding * 2);
     ctx.fillStyle = C.textColor;
-    ctx.font = `${C.textSize}px system-ui`;
+    ctx.font = `${C.textSize}px ${RETRO_FONT}`;
     ctx.fillText(
       `Culata: mano ${choice.stock}`,
       C.textureWidth / 2,
@@ -32,7 +34,7 @@ export function createHandSelection(camera) {
       C.textureWidth - C.padding * 2,
     );
     ctx.fillText(
-      `Guardamanos: ${choice.front}`,
+      `Apoyo: ${choice.front}`,
       C.textureWidth / 2,
       C.frontY,
       C.textureWidth - C.padding * 2,
@@ -45,10 +47,11 @@ export function createHandSelection(camera) {
       C.textureWidth - C.padding * 2,
     );
     const card = new THREE.Mesh(
-      new THREE.PlaneGeometry(C.width, C.height),
+      new THREE.PlaneGeometry(1, 1),
       new THREE.MeshBasicMaterial({
         map: new THREE.CanvasTexture(canvas),
         color: C.normalTint,
+        transparent: true,
         depthTest: false,
         depthWrite: false,
         fog: false,
@@ -56,39 +59,30 @@ export function createHandSelection(camera) {
     );
     card.name = `hand-choice-${choice.hand}`;
     card.userData.handedness = choice.hand;
-    card.position.x = (index - (C.choices.length - 1) / 2) * (C.width + C.gap);
     card.renderOrder = C.renderOrder;
     group.add(card);
     cards.push(card);
     hints.push({ ctx, texture: card.material.map });
   }
-  const headingCanvas = document.createElement("canvas");
-  headingCanvas.width = C.headingTextureWidth;
-  headingCanvas.height = C.headingTextureHeight;
-  const ctx = headingCanvas.getContext("2d");
-  ctx.fillStyle = C.background;
-  ctx.fillRect(0, 0, C.headingTextureWidth, C.headingTextureHeight);
-  ctx.fillStyle = C.textColor;
-  ctx.textAlign = "center";
-  ctx.font = `bold ${C.headingSize}px system-ui`;
-  ctx.fillText(
-    "Antes de empezar: ¿diestro o zurdo?",
-    C.headingTextureWidth / 2,
-    C.headingTextureHeight / 2 + C.headingSize / 3,
-    C.headingTextureWidth - C.padding * 2,
-  );
-  const heading = new THREE.Mesh(
-    new THREE.PlaneGeometry(C.headingWidth, C.headingHeight),
-    new THREE.MeshBasicMaterial({
-      map: new THREE.CanvasTexture(headingCanvas),
-      depthTest: false,
-      depthWrite: false,
-      fog: false,
-    }),
-  );
-  heading.position.y = C.headingY;
-  heading.renderOrder = C.renderOrder;
-  group.add(heading);
+  function layout(viewCamera) {
+    const bounds = getViewBounds(viewCamera, -C.position.z);
+    const width = bounds.width * C.viewportWidth;
+    const height = bounds.height * C.viewportHeight;
+    group.position.x = (bounds.left + bounds.right) / 2;
+    group.position.y = (bounds.bottom + bounds.top) / 2;
+    const portrait = bounds.width < bounds.height;
+    const gap = (portrait ? bounds.height : bounds.width) * C.gapFraction;
+    cards.forEach((card, index) => {
+      if (portrait) {
+        card.scale.set(width, (height - gap) / 2, 1);
+        card.position.set(0, ((0.5 - index) * (height + gap)) / 2, 0);
+      } else {
+        card.scale.set((width - gap) / 2, height, 1);
+        card.position.set(((index - 0.5) * (width + gap)) / 2, 0, 0);
+      }
+    });
+  }
+  layout(camera);
 
   function intersect(controller) {
     camera.updateWorldMatrix(true, true);
@@ -100,6 +94,7 @@ export function createHandSelection(camera) {
   }
   return {
     group,
+    layout,
     setKeyboardMode(enabled) {
       for (const { ctx, texture } of hints) {
         ctx.fillStyle = C.background;
@@ -111,7 +106,7 @@ export function createHandSelection(camera) {
         );
         ctx.fillStyle = C.hintColor;
         ctx.textAlign = "center";
-        ctx.font = `${C.textSize}px system-ui`;
+        ctx.font = `${C.textSize}px ${RETRO_FONT}`;
         ctx.fillText(
           enabled ? "1: zurdo · 2: diestro" : "Apunta y pulsa el gatillo",
           C.textureWidth / 2,
