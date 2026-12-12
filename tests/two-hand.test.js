@@ -140,3 +140,35 @@ test("trasladar ambos mandos en Y no recarga y permite después bajar solo el ap
   p.front.y -= 0.26;
   assert.equal(gesture.update(p, 0.2).opened, true);
 });
+
+test("una bajada de diez centímetros abre con un pequeño temblor lateral", () => {
+  const gesture = new TwoHandGesture();
+  const p = pose();
+  gesture.update(p, 0.02);
+  p.front.y -= 0.1;
+  p.front.x += 0.05;
+  assert.equal(gesture.update(p, 0.13).opened, true);
+  p.front.y = 1.3;
+  assert.equal(gesture.update(p, 0.13).closed, true);
+});
+
+test("un movimiento lateral de cinco centímetros no abre sin bajada en Y", () => {
+  const gesture = new TwoHandGesture();
+  const p = pose();
+  gesture.update(p, 0.02);
+  p.front.x += 0.05;
+  assert.equal(gesture.update(p, 0.2).opened, false);
+});
+
+test("apuntar gradualmente hacia abajo con los dos mandos no activa el umbral reducido", () => {
+  const gesture = new TwoHandGesture();
+  const p = pose();
+  gesture.update(p, 0.02);
+  for (let step = 1; step <= 20; step++) {
+    const angle = step * 0.04;
+    p.forward = { x: 0, y: -Math.sin(angle), z: -Math.cos(angle) };
+    p.front.y = p.stock.y + p.forward.y * 0.4;
+    p.front.z = p.stock.z + p.forward.z * 0.4;
+    assert.equal(gesture.update(p, 0.15).opened, false);
+  }
+});

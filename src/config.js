@@ -183,7 +183,7 @@ export const TWO_HAND = freeze({
   maxDistance: 0.85,
   openDistance: 0.2,
   closeDistance: 0.05,
-  horizontalTolerance: 0.04,
+  horizontalTolerance: 0.30,
   debounce: 0.12,
   minForwardFraction: 0.1,
   maxOpening: 1.05,

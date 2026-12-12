@@ -52,8 +52,16 @@ export class TwoHandGesture {
     this.previousY = { stock: stock.y, front: front.y };
     const horizontalDrift = this.baseline
       ? Math.hypot(dx - this.baseline.x, dz - this.baseline.z) : 0;
-    if (this.baseline === null || (!this.open && (!this.holding || horizontalDrift > TWO_HAND.horizontalTolerance))) {
-      this.baseline = { x: dx, y: dy, z: dz, frontY: front.y };
+    const alignment = alongStock / distance;
+    const rotationChange = this.baseline ? Math.hypot(
+      forward.x - this.baseline.forward.x,
+      forward.y - this.baseline.forward.y,
+      forward.z - this.baseline.forward.z,
+    ) : 0;
+    // Inclinar los dos mandos juntos para apuntar no inicia una recarga.
+    const followsAim = rotationChange > 0.1 && Math.abs(alignment - this.baseline.alignment) < 0.02;
+    if (this.baseline === null || (!this.open && (!this.holding || followsAim || horizontalDrift > TWO_HAND.horizontalTolerance))) {
+      this.baseline = { x: dx, y: dy, z: dz, frontY: front.y, forward: { ...forward }, alignment };
       this.openTime = 0;
     }
     this.holding = true;
