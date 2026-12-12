@@ -130,6 +130,16 @@ export function createControls({
     if (renderer.xr.isPresenting && handleSimulationKey(event)) return;
     if (event.repeat) return;
     if (
+      event.code === KEYBOARD_VR.keys.reset &&
+      !simulator.enabled &&
+      !getSession().helpVisible &&
+      !getSession().handSelectionVisible
+    ) {
+      event.preventDefault();
+      resetTracking();
+      return;
+    }
+    if (
       event.code === CONTROLS.help ||
       (event.code === CONTROLS.closeHelp && getSession().helpVisible)
     ) {

@@ -58,6 +58,14 @@ export function createVRPanels(camera) {
   });
   callContext.textAlign = "center";
   drawRetroText(callContext, "¡PLATO!", 256, 96, 64, HUD.scoreColor);
+  const { context: hintContext, mesh: hint } = createPanel(camera, "help-hint", {
+    width: 512,
+    height: 64,
+    worldWidth: 1,
+    worldHeight: 0.125,
+  });
+  hintContext.textAlign = "center";
+  drawRetroText(hintContext, "TAB: help", 256, 48, 32, HUD.foreground);
   helpPanel.position.copy(VR_HELP.position);
   helpPanel.renderOrder = VR_HELP.renderOrder;
   let previousHUD = "",
@@ -71,13 +79,18 @@ export function createVRPanels(camera) {
     const width = bounds.width * (portrait ? 0.72 : HUD.viewportWidth);
     const height = (width * HUD.height) / HUD.width;
     hud.scale.set(width / HUD.worldWidth, height / HUD.worldHeight, 1);
-    hud.position.set(bounds.left + width / 2, bounds.bottom + height / 2, -HUD.distance);
+    hud.position.set(
+      bounds.left + width / 2,
+      bounds.top - height / 2,
+      -HUD.distance,
+    );
     const scoreWidth = width;
     const scoreHeight = (scoreWidth * HUD.scoreHeight) / HUD.scoreWidth;
     score.scale.set(scoreWidth / HUD.scoreWorldWidth, scoreHeight / HUD.scoreWorldHeight, 1);
     score.position.set(
       bounds.right - scoreWidth / 2,
-      bounds.bottom + scoreHeight / 2 + (portrait ? height + bounds.height * 0.02 : 0),
+      bounds.top - scoreHeight / 2 -
+        (portrait ? height + bounds.height * 0.02 : 0),
       -HUD.distance,
     );
     const callScale = Math.min((bounds.width * 0.55) / 1.6, (bounds.height * 0.2) / 0.4);
@@ -95,6 +108,14 @@ export function createVRPanels(camera) {
     helpPanel.scale.setScalar(helpScale);
     helpPanel.position.x = (helpBounds.left + helpBounds.right) / 2;
     helpPanel.position.y = (helpBounds.bottom + helpBounds.top) / 2;
+    const hintWidth = bounds.width * (portrait ? 0.6 : 0.22);
+    const hintHeight = hintWidth / 8;
+    hint.scale.setScalar(hintWidth);
+    hint.position.set(
+      (bounds.left + bounds.right) / 2,
+      bounds.bottom + hintHeight / 2 + bounds.height * 0.02,
+      -HUD.distance,
+    );
   }
   function updateHelp(status, session, keyboardEnabled) {
     const controls = keyboardEnabled
@@ -102,19 +123,18 @@ export function createVRPanels(camera) {
           "FLECHAS: APUNTAR",
           "ESPACIO: GATILLO",
           "G / H: AGARRES",
-          "I K / J L: MOVER EL APOYO",
-          "U / O: ALEJAR / ACERCAR",
           `B: ABRIR ${SHOTGUN.reloadSeconds} s Y SOLTAR`,
           "C: CENTRAR LOS MANDOS",
           "V: VOLVER A MANDOS REALES",
         ]
       : [
           `CULATA: MANO ${session.handedness === "left" ? "IZQUIERDA" : "DERECHA"}`,
-          "OTRA MANO: APOYO",
-          "MANTEN AMBOS AGARRES",
+          "OTRA MANO: GUARDAMANOS",
+          "MANTEN PULSADOS AMBOS AGARRES",
           "GATILLO: EMPEZAR / DISPARAR",
-          "RECARGA: BAJA EL APOYO",
+          "RECARGA: BAJA EL GUARDAMANOS",
           `ESPERA ${SHOTGUN.reloadSeconds} s Y VUELVE A SUBIR`,
+          "C: RECALIBRAR EN EL HOMBRO",
           "V: MANDOS CON TECLADO",
         ];
     const lines = [
@@ -154,7 +174,10 @@ export function createVRPanels(camera) {
 
   function updateHUD(game, session, context) {
     const line = getVRInstruction(game, session, context);
-    const key = `${game.ammo}|${line}`;
+    const reloading = game.reloadRemaining > 0;
+    const reloadElapsed = game.weapon.reloadSeconds - game.reloadRemaining;
+    const showInstruction = !reloading || Math.floor(reloadElapsed / 0.2) % 2 === 0;
+    const key = `${game.ammo}|${line}|${showInstruction}`;
     if (key === previousHUD) return;
     previousHUD = key;
     hudContext.clearRect(0, 0, HUD.width, HUD.height);
@@ -175,18 +198,20 @@ export function createVRPanels(camera) {
       HUD.numberSize,
       game.ammo ? HUD.ammoColor : HUD.emptyColor,
     );
-    wrapText(line, 24)
-      .slice(0, 3)
-      .forEach((text, index) => {
-        drawRetroText(
-          hudContext,
-          text,
-          HUD.width / 2,
-          HUD.instructionY + index * HUD.instructionLineHeight,
-          HUD.instructionSize,
-          HUD.foreground,
-        );
-      });
+    if (showInstruction) {
+      wrapText(line, 24)
+        .slice(0, 3)
+        .forEach((text, index) => {
+          drawRetroText(
+            hudContext,
+            text,
+            HUD.width / 2,
+            HUD.instructionY + index * HUD.instructionLineHeight,
+            HUD.instructionSize,
+            HUD.foreground,
+          );
+        });
+    }
     hudTexture.needsUpdate = true;
   }
 
@@ -202,7 +227,7 @@ export function createVRPanels(camera) {
       scoreContext,
       String(game.score).padStart(5, "0"),
       HUD.scoreWidth / 2,
-      228,
+      262,
       HUD.numberSize,
       HUD.scoreColor,
     );
@@ -221,10 +246,12 @@ export function createVRPanels(camera) {
     hide() {
       hud.visible = score.visible = helpPanel.visible = false;
       callout.visible = false;
+      hint.visible = false;
     },
     update(game, session, context) {
       hud.visible = score.visible =
         context.inVR && !session.helpVisible && !session.handSelectionVisible;
+      hint.visible = hud.visible;
       helpPanel.visible = context.inVR && Boolean(session.helpVisible);
       const elapsed = game.options.countdownSeconds - game.countdown;
       const flashStep = game.options.countdownSeconds / (HUD.calloutFlashes * 2);

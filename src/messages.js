@@ -1,10 +1,10 @@
 function getGripInstruction(session, pair, keyboardEnabled) {
   if (keyboardEnabled) return "G: AGARRAR CULATA · H: AGARRAR GUARDAMANOS";
   if (!pair.stock?.held) {
-    const side = session.handedness === "left" ? "IZQUIERDA" : "DERECHA";
-    return `AGARRA LA CULATA CON LA ${side}`;
+    const side = session.handedness === "left" ? "IZQUIERDO" : "DERECHO";
+    return `MANTEN PULSADO EL AGARRE ${side}`;
   }
-  if (!pair.front?.held) return "AGARRA EL GUARDAMANOS CON LA OTRA MANO";
+  if (!pair.front?.held) return "MANTEN PULSADO EL OTRO AGARRE";
   return "COLOCA LA MANO DE APOYO DELANTE";
 }
 

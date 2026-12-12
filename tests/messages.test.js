@@ -28,7 +28,7 @@ test("la recarga y los agarres tienen prioridad sobre el ovni y el final", () =>
   assert.equal(getVRInstruction(game, session, context), "CIERRA LA ESCOPETA");
   game.cancelAction();
   context.rig.valid = false;
-  assert.match(getVRInstruction(game, session, context), /AGARRA LA CULATA/);
+  assert.match(getVRInstruction(game, session, context), /MANTEN PULSADO EL AGARRE/);
   context.rig.valid = true;
   assert.match(getVRInstruction(game, session, context), /NUEVA PARTIDA/);
 });

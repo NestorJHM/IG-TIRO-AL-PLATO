@@ -37,7 +37,7 @@ Cada jugador juega **cinco tandas de dos platos**, una por cada ronda de dificul
 
 Los resultados por jugador se conservan en la bienvenida durante la sesión de la página.
 
-Los cuadros de diestro y zurdo ocupan juntos el 60 % del ancho y del alto de la vista. Los cartuchos aparecen en la esquina inferior izquierda, con fondo transparente y la misma escala de texto que la puntuación. La puntuación se muestra abajo a la derecha, en amarillo y también sobre fondo transparente. En vistas verticales se coloca encima de los cartuchos para evitar que se superpongan.
+Los cuadros de diestro y zurdo ocupan juntos el 60 % del ancho y del alto de la vista. Los cartuchos aparecen en la esquina superior izquierda, con fondo transparente y la misma escala de texto que la puntuación. La puntuación se muestra arriba a la derecha, en amarillo y también sobre fondo transparente. En vistas verticales se coloca debajo de los cartuchos para evitar que se superpongan. Abajo, centrado, aparece «TAB: help». Durante la recarga solo parpadea el mensaje del panel de cartuchos.
 
 Todos los textos del juego usan **Press Start 2P**, una fuente pixelada incluida en `assets/fonts/` junto a su licencia SIL OFL. Se carga antes de dibujar los paneles para evitar que conserven una fuente de sustitución. Las texturas de los textos se muestran sin suavizado.
 
@@ -46,7 +46,8 @@ Todos los textos del juego usan **Press Start 2P**, una fuente pixelada incluida
 - **TAB**: abre las instrucciones; pausa y reanuda el juego.
 - **S o gatillo de la culata**, en VR: empezar o preparar la siguiente tanda. Durante una tanda, el gatillo dispara.
 - **R**: recargar.
-- **VR**: mantener el agarre de la mano elegida para sujetar la culata y el de la otra mano para sujetar el guardamanos.
+- **Mandos físicos**: después de elegir lado, mantener pulsado el botón de agarre de ambos mandos, con una mano delante de la otra. El agarre es distinto del gatillo de disparo. La escopeta y sus manos virtuales aparecen cuando se detectan ambos agarres y una postura válida.
+- **C**: recalibrar la escopeta en el hombro con los mandos físicos; deben seguir sujetos ambos agarres.
 - **Recarga por gesto**: bajar el guardamanos manteniendo la orientación de la culata, esperar a que cargue y volver a subirlo para cerrar. Cerrar antes de tiempo cancela la carga.
 
 Los movimientos bruscos reducen la mira y su cono real de dispersión. Los aciertos los aumentan. Tras fallar, el tamaño se congela hasta la siguiente tanda. Los límites, velocidades y ganancias son configurables.
@@ -63,9 +64,6 @@ Pulsa **V** dentro de la sesión VR para activar **Mandos VR con teclado**. Se s
 | 1 / 2 | Elegir zurdo / diestro cuando aparecen los recuadros |
 | Flechas | Apuntar y acompañar el movimiento con el guardamanos |
 | G / H | Soltar o agarrar culata / guardamanos, de forma independiente |
-| I / K | Subir / bajar la mano de apoyo |
-| J / L | Mover el apoyo a izquierda / derecha |
-| U / O | Alejar / acercar el apoyo |
 | B | Mantener para abrir, esperar a que indique carga lista y soltar para cerrar |
 | R | Recarga automática con apertura animada |
 | C | Centrar los mandos y volver a sujetar ambos agarres |
@@ -74,7 +72,7 @@ Pulsa **V** dentro de la sesión VR para activar **Mandos VR con teclado**. Se s
 
 B mueve el mando delantero respecto a la culata: usa el mismo detector de apertura, tiempo de carga y cierre que el gesto físico. Cerrar pronto cancela la carga. Las teclas no mueven mandos fuera de VR, y la ayuda y la pérdida de foco limpian las teclas mantenidas para evitar movimientos continuos involuntarios.
 
-Al apuntar con las flechas, el apoyo también se desplaza en la misma dirección. I/K/J/L y U/O permiten ajustar su posición por separado. Ese acompañamiento automático no activa la recarga; su amplitud se ajusta en `KEYBOARD_VR.aimSupport`.
+Al apuntar con las flechas o mover el visor, el apoyo se desplaza automáticamente en la misma dirección. C centra los mandos simulados. Ese acompañamiento automático no activa la recarga; su amplitud se ajusta en `KEYBOARD_VR.aimSupport`.
 
 Con los mandos simulados por teclado, la escopeta y el apoyo también acompañan la mirada. C toma la orientación actual del visor como nueva postura de referencia. En Immersive Web Emulator, la cámara mantiene el horizonte derecho, limita la inclinación a **±75°** respecto al suelo y el giro horizontal a **±90°** desde el frente, un recorrido total de **180°**. Los límites no se aplican al seguimiento de un visor real.
 

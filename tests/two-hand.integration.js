@@ -261,8 +261,8 @@ try {
   );
   assert.equal(hud.visible, true);
   assert.ok(
-    hud.position.x < 0 && hud.position.y < 0 && hud.position.z < -1,
-    "HUD inferior izquierdo",
+    hud.position.x < 0 && hud.position.y > 0 && hud.position.z < -1,
+    "HUD superior izquierdo",
   );
   for (const choice of ["left", "right"]) {
     session.handSelectionVisible = true;
@@ -579,21 +579,6 @@ try {
       "Apuntar arriba eleva también el apoyo",
     );
 
-    const automaticSupport = supportPosition();
-    press(keys.supportRight);
-    press(keys.supportUp);
-    aimFrames(2);
-    release(keys.supportRight);
-    release(keys.supportUp);
-    assert.ok(
-      supportPosition().x > automaticSupport.x + 0.01,
-      "L se suma al acompañamiento automático",
-    );
-    assert.ok(
-      supportPosition().y > automaticSupport.y + 0.01,
-      "I conserva el ajuste fino del apoyo",
-    );
-
     press(keys.down);
     aimFrames(60);
     release(keys.down);
@@ -612,7 +597,7 @@ try {
     assert.equal(game.breakOpen, true, "B sigue abriendo la escopeta después de apuntar");
   }
   console.log(
-    "OK: calibración del cañón al centro del visor; roles diestro/zurdo; puntería libre; apoyo automático y manual; recarga; HUD inferior izquierdo; ovni +5 sin duplicados.",
+    "OK: calibración del cañón al centro del visor; roles diestro/zurdo; puntería libre; apoyo automático; recarga; HUD superior izquierdo; ovni +5 sin duplicados.",
   );
 } finally {
   for (const file of [...files, "package.json"]) {

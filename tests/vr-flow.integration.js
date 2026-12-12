@@ -219,19 +219,19 @@ try {
   );
   assert.equal(hud.material.map.magFilter, THREE.NearestFilter);
   const hudCorner = hud
-    .localToWorld(new THREE.Vector3(-HUD.worldWidth / 2, -HUD.worldHeight / 2, 0))
+    .localToWorld(new THREE.Vector3(-HUD.worldWidth / 2, HUD.worldHeight / 2, 0))
     .project(renderer.camera);
   assert.ok(
-    Math.abs(hudCorner.x + 1) < 1e-8 && Math.abs(hudCorner.y + 1) < 1e-8,
-    "El cuadro de cartuchos toca el borde inferior izquierdo",
+    Math.abs(hudCorner.x + 1) < 1e-8 && Math.abs(hudCorner.y - 1) < 1e-8,
+    "El cuadro de cartuchos toca el borde superior izquierdo",
   );
   const score = renderer.scene.getObjectByName("player-score");
   const scoreCorner = score
-    .localToWorld(new THREE.Vector3(HUD.scoreWorldWidth / 2, -HUD.scoreWorldHeight / 2, 0))
+    .localToWorld(new THREE.Vector3(HUD.scoreWorldWidth / 2, HUD.scoreWorldHeight / 2, 0))
     .project(renderer.camera);
   assert.ok(
-    Math.abs(scoreCorner.x - 1) < 1e-8 && Math.abs(scoreCorner.y + 1) < 1e-8,
-    "La puntuación ocupa la esquina inferior derecha",
+    Math.abs(scoreCorner.x - 1) < 1e-8 && Math.abs(scoreCorner.y - 1) < 1e-8,
+    "La puntuación ocupa la esquina superior derecha",
   );
   assert.equal(score.material.transparent, true);
   assert.equal(score.visible, true);
@@ -521,17 +521,6 @@ try {
   for (let i = 0; i < 20; i++) frame(0.02);
   release(k.right);
   assert.ok(simGun.quaternion.angleTo(neutral) > 0.15, "Las flechas orientan los dos mandos");
-  const supportGrip = renderer.scene.getObjectByName(
-      `keyboard-${session.handedness === "left" ? "right" : "left"}-grip`,
-    ),
-    supportBefore = supportGrip.position.clone();
-  key(k.supportRight);
-  for (let i = 0; i < 5; i++) frame(0.02);
-  release(k.supportRight);
-  assert.ok(
-    supportGrip.position.distanceTo(supportBefore) > 0.01,
-    "El apoyo también se mueve por separado",
-  );
   key(k.stockGrip);
   frame(0.02);
   assert.equal(simGun.visible, false, "G suelta la culata");

@@ -53,12 +53,6 @@ export class KeyboardVRControllers {
         k.right,
         k.up,
         k.down,
-        k.supportUp,
-        k.supportDown,
-        k.supportLeft,
-        k.supportRight,
-        k.supportForward,
-        k.supportBack,
         k.open,
         k.stockGrip,
         k.supportGrip,
@@ -96,21 +90,6 @@ export class KeyboardVRControllers {
         this.pitch + axis(k.up, k.down) * C.angularSpeed * dt,
         -C.maxPitch,
         C.maxPitch,
-      );
-      this.support.x = THREE.MathUtils.clamp(
-        this.support.x + axis(k.supportRight, k.supportLeft) * C.supportSpeed * dt,
-        -C.supportLimits.x,
-        C.supportLimits.x,
-      );
-      this.support.y = THREE.MathUtils.clamp(
-        this.support.y + axis(k.supportUp, k.supportDown) * C.supportSpeed * dt,
-        -C.supportLimits.y,
-        C.supportLimits.y,
-      );
-      this.support.z = THREE.MathUtils.clamp(
-        this.support.z + axis(k.supportBack, k.supportForward) * C.supportSpeed * dt,
-        C.supportLimits.minZ,
-        C.supportLimits.maxZ,
       );
       const goal = this.pressed.has(k.open) ? C.openDrop : 0;
       this.drop += THREE.MathUtils.clamp(goal - this.drop, -C.openSpeed * dt, C.openSpeed * dt);
