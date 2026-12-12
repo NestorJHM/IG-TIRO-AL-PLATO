@@ -29,6 +29,7 @@ export class EmulatedView {
       raw.x = raw.x >= 0 ? Math.PI - raw.x : -Math.PI - raw.x;
       raw.y += Math.PI;
     }
+    raw.y = Math.atan2(Math.sin(raw.y), Math.cos(raw.y));
     if (!this.previous) {
       this.baseRotation = this.playerRig.quaternion.clone();
       this.basePosition = this.playerRig.position.clone();
@@ -41,6 +42,11 @@ export class EmulatedView {
       this.rotation.x,
       -EMULATED_VIEW.maxPitch,
       EMULATED_VIEW.maxPitch,
+    );
+    this.rotation.y = THREE.MathUtils.clamp(
+      this.rotation.y,
+      -EMULATED_VIEW.maxYaw,
+      EMULATED_VIEW.maxYaw,
     );
     this.previous = raw;
     const upright = new THREE.Quaternion().setFromEuler(this.rotation);

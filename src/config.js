@@ -11,7 +11,7 @@ export const ARCADE = freeze({
   defaultPlayer: "Jugador 1",
   nameMaxLength: 40,
   targetsPerTanda: 2,
-  countdownSeconds: 2.5,
+  countdownSeconds: 1.5,
   minAmmoToStart: 2,
   platePoints: 1,
   perfectDoublePoints: 3,
@@ -116,7 +116,10 @@ export const KEYBOARD_VR = freeze({
   openSpeed: 1.5,
   maxFrameSeconds: 0.05,
 });
-export const EMULATED_VIEW = freeze({ maxPitch: (80 * Math.PI) / 180 });
+export const EMULATED_VIEW = freeze({
+  maxPitch: (75 * Math.PI) / 180,
+  maxYaw: Math.PI / 2,
+});
 export const RETICLE = freeze({
   color: 0xffd05a,
   hitColor: 0x69ff9c,
@@ -425,13 +428,12 @@ export const HUD = freeze({
   distance: 1.2,
   worldWidth: 1.4,
   worldHeight: 0.6125,
-  viewportWidth: 0.36,
-  maxViewportHeight: 0.32,
+  viewportWidth: 0.28,
   scoreWidth: 1024,
   scoreHeight: 320,
   scoreWorldWidth: 1,
   scoreWorldHeight: 0.3125,
-  scoreViewportWidth: 0.28,
+  calloutFlashes: 3,
   renderOrder: 1000,
   background: "rgba(10,20,20,0.82)",
   foreground: "#ffffff",
@@ -440,8 +442,8 @@ export const HUD = freeze({
   scoreColor: "#ffe45e",
   emptyColor: "#ff7369",
   headingSize: 64,
-  ammoSize: 176,
-  instructionSize: 40,
+  numberSize: 160,
+  instructionSize: 38,
   headingY: 80,
   ammoY: 276,
   instructionY: 340,

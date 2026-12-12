@@ -20,7 +20,7 @@ Abrir http://localhost:8017. Para probar en un visor desde otro dispositivo, ser
 
 La bienvenida permite introducir el nombre del jugador, elegir nivel y entrar en VR. Se juega con un visor real o emulado y dos mandos. Salir de la sesión VR pausa la partida y vuelve a mostrar la bienvenida.
 
-Pulsa **S** o el gatillo para empezar. Antes de la primera tanda aparecen dos paneles grandes: **DIESTRO** y **ZURDO**. Apunta a uno con el mando y pulsa el gatillo. Diestro asigna la culata a la derecha y el guardamanos a la izquierda; zurdo invierte los papeles. La cuenta atrás espera a que ambos agarres estén sujetos. Después aparece **¡PLATO!** durante 2,5 segundos, antes de lanzar los platos. El aviso se repite al preparar cada tanda.
+Pulsa **S** o el gatillo para empezar. Antes de la primera tanda aparecen dos paneles grandes: **DIESTRO** y **ZURDO**. Apunta a uno con el mando y pulsa el gatillo. Diestro asigna la culata a la derecha y el guardamanos a la izquierda; zurdo invierte los papeles. La cuenta atrás espera a que ambos agarres estén sujetos. Después **¡PLATO!** parpadea tres veces en **1,5 segundos**: 0,25 s visible y 0,25 s oculto por parpadeo. Al terminar salen los platos. El aviso se repite al preparar cada tanda.
 
 Al sujetar la escopeta por primera vez, su postura se calibra desde el hombro para que la proyección del cañón pase por el centro del visor. Los dos cañones quedan delante de la cámara y la culata entra desde el borde inferior del lado elegido. Después se conserva la puntería libre a dos manos. Se muestran manos y antebrazos de estilo sencillo en lugar de modelos de mandos: una mano rodea la empuñadura y la otra el guardamanos, acompañando la apertura de los cañones. Salir de VR vuelve a mostrar la bienvenida y pausa la partida; al volver a entrar se conserva el progreso y la mano elegida. Cada nuevo jugador vuelve a elegir.
 
@@ -37,7 +37,7 @@ Cada jugador juega **cinco tandas de dos platos**, una por cada ronda de dificul
 
 Los resultados por jugador se conservan en la bienvenida durante la sesión de la página.
 
-Los cuadros de diestro y zurdo ocupan juntos el 60 % del ancho y del alto de la vista. Los cartuchos aparecen grandes en la esquina inferior izquierda, con fondo transparente. La puntuación se muestra abajo a la derecha, en amarillo y también sobre fondo transparente. En vistas verticales se coloca encima de los cartuchos para evitar que se superpongan.
+Los cuadros de diestro y zurdo ocupan juntos el 60 % del ancho y del alto de la vista. Los cartuchos aparecen en la esquina inferior izquierda, con fondo transparente y la misma escala de texto que la puntuación. La puntuación se muestra abajo a la derecha, en amarillo y también sobre fondo transparente. En vistas verticales se coloca encima de los cartuchos para evitar que se superpongan.
 
 Todos los textos del juego usan **Press Start 2P**, una fuente pixelada incluida en `assets/fonts/` junto a su licencia SIL OFL. Se carga antes de dibujar los paneles para evitar que conserven una fuente de sustitución. Las texturas de los textos se muestran sin suavizado.
 
@@ -76,7 +76,7 @@ B mueve el mando delantero respecto a la culata: usa el mismo detector de apertu
 
 Al apuntar con las flechas, el apoyo también se desplaza en la misma dirección. I/K/J/L y U/O permiten ajustar su posición por separado. Ese acompañamiento automático no activa la recarga; su amplitud se ajusta en `KEYBOARD_VR.aimSupport`.
 
-Con los mandos simulados por teclado, la escopeta y el apoyo también acompañan la mirada. C toma la orientación actual del visor como nueva postura de referencia. En Immersive Web Emulator, la cámara mantiene el horizonte derecho y limita la inclinación a 80° para evitar vueltas completas; ese límite no se aplica al seguimiento de un visor real.
+Con los mandos simulados por teclado, la escopeta y el apoyo también acompañan la mirada. C toma la orientación actual del visor como nueva postura de referencia. En Immersive Web Emulator, la cámara mantiene el horizonte derecho, limita la inclinación a **±75°** respecto al suelo y el giro horizontal a **±90°** desde el frente, un recorrido total de **180°**. Los límites no se aplican al seguimiento de un visor real.
 
 ## Configuración
 
@@ -90,7 +90,7 @@ Los parámetros ajustables están en **src/config.js**:
 | `AIM` | Encogimiento por movimiento, crecimiento por acierto, límites y congelación tras fallo |
 | `CONTROLS` | Teclas y sus etiquetas |
 | `KEYBOARD_VR` | Teclas, posturas de los mandos simulados, velocidades, límites de movimiento y apertura |
-| `EMULATED_VIEW` | Inclinación máxima de la cámara del visor emulado |
+| `EMULATED_VIEW` | Inclinación y giro horizontal máximos de la cámara del visor emulado |
 | `RETICLE` | Colores, grosor del aro, contorno, punto y cruz central |
 | `PLAYER`, `PLAYER_POSITION`, `DOCK` | Posición del jugador, pantalán y separación calculada a un metro de su extremo |
 | `TWO_HAND` | Distancias de agarre, ángulos y tolerancias del gesto |

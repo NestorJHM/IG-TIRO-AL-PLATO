@@ -67,16 +67,12 @@ export function createVRPanels(camera) {
   function layoutPanels(viewCamera) {
     const bounds = getViewBounds(viewCamera, HUD.distance);
     const portrait = bounds.width < bounds.height;
-    let width = bounds.width * (portrait ? 0.92 : HUD.viewportWidth);
-    let height = (width * HUD.height) / HUD.width;
-    const limit = bounds.height * HUD.maxViewportHeight;
-    if (height > limit) {
-      width *= limit / height;
-      height = limit;
-    }
+    // Ambos paneles comparten la escala del texto, aunque tengan distinta altura.
+    const width = bounds.width * (portrait ? 0.72 : HUD.viewportWidth);
+    const height = (width * HUD.height) / HUD.width;
     hud.scale.set(width / HUD.worldWidth, height / HUD.worldHeight, 1);
     hud.position.set(bounds.left + width / 2, bounds.bottom + height / 2, -HUD.distance);
-    const scoreWidth = bounds.width * (portrait ? 0.72 : HUD.scoreViewportWidth);
+    const scoreWidth = width;
     const scoreHeight = (scoreWidth * HUD.scoreHeight) / HUD.scoreWidth;
     score.scale.set(scoreWidth / HUD.scoreWorldWidth, scoreHeight / HUD.scoreWorldHeight, 1);
     score.position.set(
@@ -176,7 +172,7 @@ export function createVRPanels(camera) {
       `${game.ammo} / ${SHOTGUN.capacity}`,
       HUD.width / 2,
       HUD.ammoY,
-      HUD.ammoSize,
+      HUD.numberSize,
       game.ammo ? HUD.ammoColor : HUD.emptyColor,
     );
     wrapText(line, 24)
@@ -201,13 +197,13 @@ export function createVRPanels(camera) {
     // Solo se dibujan las letras: el paisaje queda visible detrás de la puntuación.
     scoreContext.clearRect(0, 0, HUD.scoreWidth, HUD.scoreHeight);
     scoreContext.textAlign = "center";
-    drawRetroText(scoreContext, "PUNTOS", HUD.scoreWidth / 2, 72, 64, HUD.foreground);
+    drawRetroText(scoreContext, "PUNTOS", HUD.scoreWidth / 2, 72, HUD.headingSize, HUD.foreground);
     drawRetroText(
       scoreContext,
       String(game.score).padStart(5, "0"),
       HUD.scoreWidth / 2,
       228,
-      160,
+      HUD.numberSize,
       HUD.scoreColor,
     );
     drawRetroText(
@@ -215,7 +211,7 @@ export function createVRPanels(camera) {
       `${game.level.name.toUpperCase()} · TANDA ${game.launchedTandas}/${game.totalTandas}`,
       HUD.scoreWidth / 2,
       300,
-      38,
+      HUD.instructionSize,
       HUD.foreground,
     );
     scoreTexture.needsUpdate = true;
@@ -230,8 +226,10 @@ export function createVRPanels(camera) {
       hud.visible = score.visible =
         context.inVR && !session.helpVisible && !session.handSelectionVisible;
       helpPanel.visible = context.inVR && Boolean(session.helpVisible);
-      // La cuenta atrás deja leer el aviso antes de crear los platos.
-      callout.visible = hud.visible && game.phase === "countdown";
+      const elapsed = game.options.countdownSeconds - game.countdown;
+      const flashStep = game.options.countdownSeconds / (HUD.calloutFlashes * 2);
+      callout.visible =
+        hud.visible && game.phase === "countdown" && Math.floor(elapsed / flashStep) % 2 === 0;
       if (!context.inVR) return;
       layoutPanels(context.viewCamera);
       updateHUD(game, session, context);

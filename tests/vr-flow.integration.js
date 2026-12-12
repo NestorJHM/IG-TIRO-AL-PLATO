@@ -235,6 +235,52 @@ try {
   );
   assert.equal(score.material.transparent, true);
   assert.equal(score.visible, true);
+  const checkHUDScale = () => {
+    const ammoPixel = (hud.scale.x * HUD.worldWidth) / HUD.width;
+    const scorePixel = (score.scale.x * HUD.scoreWorldWidth) / HUD.scoreWidth;
+    assert.ok(
+      Math.abs(ammoPixel - scorePixel) < 1e-8,
+      "Cartuchos y puntuación tienen la misma escala en pantalla",
+    );
+    const textFont = (panel, text) =>
+      panel.material.map.image.context.operations.find(
+        (op) => op[0] === "fillText" && op[1] === text,
+      )[2];
+    assert.equal(
+      textFont(hud, "2 / 2"),
+      textFont(score, "00000"),
+      "Los números se dibujan con el mismo tamaño de letra",
+    );
+  };
+  checkHUDScale();
+
+  const { ClayGame } = await import(pathToFileURL(join(dir, "game.js")).href);
+  const { createVRPanels } = await import(pathToFileURL(join(dir, "vr-panels.js")).href);
+  const signalGame = new ClayGame();
+  const signalCamera = new THREE.PerspectiveCamera(70, 16 / 9, 0.1, 200);
+  const signalPanels = createVRPanels(signalCamera);
+  const signal = signalCamera.getObjectByName("plate-callout");
+  const signalSession = { handedness: "right", helpVisible: false, handSelectionVisible: false };
+  const signalContext = {
+    inVR: true,
+    rig: { valid: true, canFire: true },
+    pair: {},
+    viewCamera: signalCamera,
+  };
+  signalGame.advance();
+  let flashes = 0,
+    wasVisible = false;
+  for (let step = 0; step < 12; step++) {
+    signalPanels.update(signalGame, signalSession, signalContext);
+    assert.equal(signal.visible, step % 4 < 2, `Parpadeo a los ${step / 8} segundos`);
+    if (signal.visible && !wasVisible) flashes++;
+    wasVisible = signal.visible;
+    const launched = signalGame.tick(0.125);
+    assert.equal(launched, step === 11 ? 2 : 0, "Los platos esperan a completar 1,5 segundos");
+  }
+  assert.equal(flashes, 3);
+  signalPanels.update(signalGame, signalSession, signalContext);
+  assert.equal(signal.visible, false);
   for (const [i, handedness] of [
     [0, "left"],
     [1, "right"],
@@ -278,6 +324,7 @@ try {
   renderer.camera.updateProjectionMatrix();
   frame(0);
   checkChoiceSize();
+  checkHUDScale();
   renderer.camera.aspect = 1280 / 720;
   renderer.camera.updateProjectionMatrix();
   frame(0);
@@ -633,6 +680,31 @@ try {
     headForward().y <= Math.sin(EMULATED_VIEW.maxPitch) + 1e-8,
     "La vista tampoco sobrepasa el límite superior",
   );
+  const headYaw = () => Math.atan2(-headForward().x, -headForward().z);
+  for (const direction of [-1, 1]) {
+    exit();
+    renderer.xr.viewerPose.quaternion.identity();
+    enter();
+    for (const yaw of [0.5, 1.2, 1.6, 2, 2.8, 3.2, 4, 5, 6.2, 6.4]) {
+      pointHead(0, yaw * direction);
+      assert.ok(
+        Math.abs(headYaw()) <= EMULATED_VIEW.maxYaw + 1e-8,
+        "El giro horizontal se mantiene entre -90° y +90°, incluso tras cruzar una vuelta",
+      );
+      assert.ok(headForward().z <= 1e-8, "No se puede mirar detrás del jugador");
+      assert.ok(
+        trackedCamera.getWorldPosition(new THREE.Vector3()).distanceTo(headPosition) < 1e-8,
+        "El límite horizontal conserva la posición del visor",
+      );
+    }
+    const limit = headYaw();
+    assert.ok(Math.abs(Math.abs(limit) - EMULATED_VIEW.maxYaw) < 1e-8);
+    pointHead(0, 6.3 * direction);
+    assert.ok(
+      Math.abs(headYaw()) < Math.abs(limit) - 0.05,
+      "Volver desde el tope horizontal responde inmediatamente",
+    );
+  }
   exit();
   assert.ok(
     renderer.scene.getObjectByName("player-rig").quaternion.angleTo(new THREE.Quaternion()) < 1e-8,

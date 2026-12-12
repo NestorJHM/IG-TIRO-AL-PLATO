@@ -113,7 +113,7 @@ try {
     helpVisible: false,
   };
   game.advance();
-  game.tick(2.5);
+  game.tick(ARCADE.countdownSeconds);
   const targets = [
     [0.2, 1.365, -20],
     [4, 1.365, -20],
