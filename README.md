@@ -24,6 +24,8 @@ Pulsa **S** o el gatillo para empezar. Antes de la primera tanda aparecen dos pa
 
 Al sujetar la escopeta por primera vez, su postura se calibra desde el hombro para que la proyección del cañón pase por el centro del visor. Los dos cañones quedan delante de la cámara y la culata entra desde el borde inferior del lado elegido. Después se conserva la puntería libre a dos manos. Se muestran manos y antebrazos de estilo sencillo en lugar de modelos de mandos: una mano rodea la empuñadura y la otra el guardamanos, acompañando la apertura de los cañones. Salir de VR vuelve a mostrar la bienvenida y pausa la partida; al volver a entrar se conserva el progreso y la mano elegida. Cada nuevo jugador vuelve a elegir.
 
+La mano del guardamanos queda a unos 35 cm de la mano de la culata. La separación inicial de los mandos simulados es también de 35 cm.
+
 ## Partida
 
 Elige el nivel antes de empezar: **Principiante** usa platos de **2,4 m** de diámetro, **Intermedio** de **1,6 m** y **Pro** de **1 m**. Son tamaños de juego ampliados para que se puedan ver y alcanzar en la escena. El tamaño visible también determina los impactos. El nivel se mantiene durante toda la partida.
@@ -37,7 +39,9 @@ Cada jugador juega **cinco tandas de dos platos**, una por cada ronda de dificul
 
 Los resultados por jugador se conservan en la bienvenida durante la sesión de la página.
 
-Los cuadros de diestro y zurdo ocupan juntos el 60 % del ancho y del alto de la vista. Los cartuchos aparecen en la esquina superior izquierda, con fondo transparente y la misma escala de texto que la puntuación. La puntuación se muestra arriba a la derecha, en amarillo y también sobre fondo transparente. En vistas verticales se coloca debajo de los cartuchos para evitar que se superpongan. Abajo, centrado, aparece «Botón Y/B: ayuda», con «Botón Y/B» en amarillo. Durante la recarga solo parpadea el mensaje del panel de cartuchos.
+Los cuadros de diestro y zurdo están a 2,2 m y ocupan juntos el 50 % del ancho y del alto de la vista. Cartuchos y puntuación son más pequeños, quedan dentro de un margen seguro del visor y aparecen durante 3 segundos cuando cambia el estado de la partida. El aviso de cartuchos sigue visible si hace falta sujetar o cerrar el arma, y durante la recarga; la puntuación final se conserva a la vista. Ambos paneles mantienen el fondo transparente y la misma escala de texto.
+
+Después de cada tanda aparece un recordatorio en la parte inferior: tres parpadeos en 1,5 segundos, con el mismo ritmo de «¡PLATO!». Si faltan cartuchos, recuerda recargar antes de pulsar el gatillo. Tras la última tanda invita a empezar una nueva partida. Durante el aviso se oculta el texto de ayuda inferior para que no se solapen. Al terminar vuelve «Botón Y/B: ayuda», con «Botón Y/B» en amarillo.
 
 Todos los textos del juego usan **Press Start 2P**, una fuente pixelada incluida en `assets/fonts/` junto a su licencia SIL OFL. Se carga antes de dibujar los paneles para evitar que conserven una fuente de sustitución. Las texturas de los textos se muestran sin suavizado.
 

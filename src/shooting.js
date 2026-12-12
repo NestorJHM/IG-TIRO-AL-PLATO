@@ -399,6 +399,7 @@ export function createShooting({
         return;
       }
       panels.update(status, getSession(), {
+        delta,
         inVR,
         rig,
         pair: controls.getHandPair(),

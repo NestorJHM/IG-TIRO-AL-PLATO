@@ -222,16 +222,16 @@ try {
     .localToWorld(new THREE.Vector3(-HUD.worldWidth / 2, HUD.worldHeight / 2, 0))
     .project(renderer.camera);
   assert.ok(
-    Math.abs(hudCorner.x + 1) < 1e-8 && Math.abs(hudCorner.y - 1) < 1e-8,
-    "El cuadro de cartuchos toca el borde superior izquierdo",
+    Math.abs(hudCorner.x + 1 - 2 * HUD.marginX) < 1e-8 && Math.abs(hudCorner.y - 1 + 2 * HUD.marginY) < 1e-8,
+    "El cuadro de cartuchos queda dentro del margen superior izquierdo",
   );
   const score = renderer.scene.getObjectByName("player-score");
   const scoreCorner = score
     .localToWorld(new THREE.Vector3(HUD.scoreWorldWidth / 2, HUD.scoreWorldHeight / 2, 0))
     .project(renderer.camera);
   assert.ok(
-    Math.abs(scoreCorner.x - 1) < 1e-8 && Math.abs(scoreCorner.y - 1) < 1e-8,
-    "La puntuación ocupa la esquina superior derecha",
+    Math.abs(scoreCorner.x - 1 + 2 * HUD.marginX) < 1e-8 && Math.abs(scoreCorner.y - 1 + 2 * HUD.marginY) < 1e-8,
+    "La puntuación queda dentro del margen superior derecho",
   );
   assert.equal(score.material.transparent, true);
   assert.equal(score.visible, true);
@@ -316,7 +316,7 @@ try {
     for (const axis of ["x", "y"]) {
       const span =
         Math.max(...corners.map((p) => p[axis])) - Math.min(...corners.map((p) => p[axis]));
-      assert.ok(Math.abs(span - 1.2) < 1e-8, `Ambos cuadros ocupan el 60 % del eje ${axis}`);
+      assert.ok(Math.abs(span - 1) < 1e-8, `Ambos cuadros ocupan el 50 % del eje ${axis}`);
     }
   };
   checkChoiceSize();
